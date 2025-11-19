@@ -1,256 +1,660 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Batalha Sombria | {{ $character->name }}</title>
-<link rel="icon" href="{{ asset('img/logo.png') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-
-<style>
-    :root {
-        --bg-dark: #1a1c2c;
-        --ui-main: #5a3a2b;
-        --ui-border-light: #a18c7c;
-        --ui-border-dark: #3f2a1f;
-        --text-light: #ffffff;
-        --text-highlight: #ffc800;
-        --hp-color: #e53935;
-        --mp-color: #1e88e5;
-        --xp-color: #fdd835;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        font-family: 'Press Start 2P', cursive;
-        background: url("{{ asset('img/giphy2.gif') }}") no-repeat center center fixed;
-        background-size: cover;
-        min-height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 10px;
-        background-color: var(--bg-dark);
-        background-blend-mode: multiply;
-        color: var(--text-light);
-        image-rendering: pixelated;
-    }
-
-    /* Tela de Introdução */
-    #story-intro { position: fixed; inset: 0; background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 200; padding: 20px; opacity: 1; transition: opacity 1s ease-out; }
-    #story-text { font-size: 1.5rem; line-height: 1.8; max-width: 800px; text-align: center; }
-    #stage-title { font-size: 3rem; color: var(--text-highlight); margin-top: 40px; opacity: 0; transform: scale(0.5); text-shadow: 3px 3px #000; }
-    #stage-title.visible { animation: stage-intro 1.5s forwards; }
-
-    .battle-screen { visibility: hidden; opacity: 0; width: 100%; max-width: 1200px; display: flex; flex-direction: column; align-items: center; gap: 15px; transition: opacity 1s; z-index: 2; }
-    .battle-screen.visible { visibility: visible; opacity: 1; }
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Kingdom | Terras Sombrias</title>
+    <link rel="icon" href="{{ asset('img/logo.png') }}">
     
-    .combatants-area { display: flex; justify-content: center; align-items: flex-start; gap: 20px; width: 100%; }
-    
-    .combatant-card {
-        width: 320px;
-        background: var(--ui-main);
-        border: 4px solid var(--ui-border-dark);
-        box-shadow: inset 0 0 0 4px var(--ui-border-light);
-        padding: 15px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
-    .combatant-card h2 { color: var(--text-highlight); font-size: 1.2rem; margin-bottom: 10px; text-shadow: 2px 2px #000; }
-    .combatant-avatar { width: 120px; height: 120px; border: 4px solid var(--ui-border-light); margin-bottom: 15px; object-fit: cover; background-color: var(--bg-dark); }
-    .stat-bar { width: 100%; height: 20px; background-color: var(--bg-dark); border: 2px solid var(--ui-border-light); margin-bottom: 8px; position: relative; }
-    .stat-bar-fill { height: 100%; transition: width 0.5s ease-out; }
-    .stat-bar-fill.hp { background: var(--hp-color); }
-    .stat-bar-fill.mp { background: var(--mp-color); }
-    .stat-bar-fill.xp { background: var(--xp-color); }
-    .stat-bar-text { position: absolute; inset: 0; font-size: 0.8rem; color: white; text-shadow: 1px 1px #000; line-height: 18px; text-align: center; }
-    
-    .player-inventory { width: 100%; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--ui-border-light); display: flex; justify-content: space-around; font-size: 0.9rem; }
-    .inventory-item { display: flex; align-items: center; gap: 8px; }
+    <style>
+        :root {
+            /* --- Estilo Vinland Dark --- */
+            --bg-deep: #050505;
+            --glass-panel: rgba(15, 12, 10, 0.9); /* Mais opaco/madeira */
+            --glass-border: rgba(168, 178, 186, 0.2); /* Aço */
+            
+            --gold-primary: #c5a059;
+            --gold-glow: rgba(197, 160, 89, 0.3);
+            
+            --danger: #8a1c1c; /* Sangue */
+            --danger-bright: #ff4d4d;
+            
+            --mana: #4a6fa5;
+            --mana-dark: #2c3e50;
+            
+            --text-main: #dcd6c8; /* Pergaminho */
+            --text-muted: #8899a6;
+        }
 
-    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; width: 100%; }
-    .action-btn { background: var(--ui-border-light); color: var(--ui-border-dark); border: 2px solid var(--ui-border-dark); padding: 10px 5px; font-weight: 700; font-size: 0.8rem; transition: all 0.1s; cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 8 8"><path fill="%23ffc800" d="M0 0v8l4-4-4-4z"/></svg>') 8 8, auto; font-family: 'Press Start 2P', cursive; }
-    .action-btn:hover:not(:disabled) { background: var(--text-highlight); }
-    .action-btn:active:not(:disabled) { transform: translateY(2px); }
-    .action-btn:disabled { background: #555; color: #999; cursor: not-allowed; border-color: #333; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .battle-log { width: 100%; max-width: 800px; height: 150px; background: var(--ui-main); border: 4px solid var(--ui-border-dark); box-shadow: inset 0 0 0 4px var(--ui-border-light); padding: 15px; overflow-y: auto; color: var(--text-light); font-size: 0.9rem; line-height: 1.6; text-align: left; }
-    .battle-log::-webkit-scrollbar { width: 12px; } .battle-log::-webkit-scrollbar-track { background: var(--ui-border-dark); } .battle-log::-webkit-scrollbar-thumb { background: var(--ui-border-light); border: 2px solid var(--ui-border-dark); }
-    
-    .log-player { color: #87ceeb; } .log-enemy { color: #f08080; } .log-system { color: #fafad2; } .log-heal { color: #7cb342; } .log-crit, .log-lvlup { color: var(--text-highlight); }
-    
-    .endgame-modal, .damage-popup { /* Estilos genéricos */ }
-    @keyframes fadeIn { to { opacity: 1; } }
-    .damage-popup { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); font-size: 2rem; font-weight: bold; color: #ff4500; text-shadow: 2px 2px #000; animation: damagePopup 1s forwards; pointer-events: none; } .crit { color: var(--text-highlight); } .heal { color: #7cb342; } .shake { animation: shake 0.4s; } .flash-red { animation: flashRed 0.2s; }
-    .endgame-modal { /* Mesma estrutura do home */ }
-    @keyframes damagePopup { 0% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -80px); opacity: 0; } } @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
-    @keyframes flashRed { 50% { filter: brightness(3); } }
-    @keyframes stage-intro { 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
-    @media (max-width: 768px) { .combatants-area { flex-direction: column; align-items: center; gap: 20px; } .combatant-card { width: 100%; max-width: 400px; } }
-</style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-deep);
+            /* Background da Fase 2 - Pode ser diferente da Fase 1 se quiser */
+            background: url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        body::after {
+            content: ''; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); z-index: -1; /* Mais escuro para a Fase 2 */
+        }
+
+        /* --- Tela de Introdução --- */
+        #intro-layer {
+            position: fixed; inset: 0; z-index: 200;
+            background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 40px; text-align: center;
+            transition: opacity 1.5s ease-out;
+        }
+        
+        .intro-text {
+            font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--text-main);
+            max-width: 800px; line-height: 1.6; margin-bottom: 40px;
+            opacity: 0; animation: fadeUp 1s forwards 0.5s;
+        }
+        
+        .intro-title {
+            font-family: 'Cinzel', serif; font-size: 4rem; color: var(--danger);
+            text-transform: uppercase; letter-spacing: 10px;
+            opacity: 0; transform: scale(0.8);
+            text-shadow: 0 0 20px var(--danger);
+        }
+        .intro-title.show { animation: titleReveal 2s forwards; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes titleReveal { 0% { opacity: 0; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+
+
+        /* --- Indicador de Onda --- */
+        .wave-indicator {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--glass-panel); border: 1px solid var(--gold-primary);
+            padding: 10px 30px; border-radius: 2px;
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 1.2rem;
+            color: var(--gold-primary); box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            z-index: 20;
+            opacity: 0; transition: opacity 1s;
+        }
+
+        /* --- Palco da Batalha --- */
+        .battle-stage {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            perspective: 1000px;
+            opacity: 0; transition: opacity 1s;
+        }
+
+        .enemy-container {
+            position: relative;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .enemy-sprite {
+            width: 320px; height: 320px;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.9));
+            animation: hoverEnemy 4s ease-in-out infinite;
+        }
+        .hit-flash .enemy-sprite { filter: brightness(5) sepia(1) hue-rotate(-50deg) saturate(5); }
+
+        @keyframes hoverEnemy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .enemy-info {
+            position: absolute; top: -70px; left: 50%; transform: translateX(-50%);
+            width: 350px; text-align: center;
+        }
+
+        .enemy-name {
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 1.6rem; color: var(--danger-bright);
+            text-shadow: 0 2px 5px #000; letter-spacing: 2px; margin-bottom: 8px;
+        }
+
+        .bar-track-enemy {
+            height: 10px; background: #111; border: 1px solid #444;
+        }
+        .bar-fill-enemy {
+            height: 100%; background: var(--danger);
+            width: 100%; transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        /* --- HUD do Jogador --- */
+        .player-hud {
+            height: 280px;
+            background: var(--glass-panel);
+            border-top: 2px solid var(--glass-border);
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            padding: 20px 40px;
+            gap: 40px;
+            box-shadow: 0 -10px 50px rgba(0,0,0,0.9);
+            position: relative; z-index: 10;
+            opacity: 0; transition: opacity 1s;
+        }
+
+        .char-panel {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-right: 1px solid rgba(255,255,255,0.05); padding-right: 20px;
+        }
+        .char-avatar-frame {
+            width: 100px; height: 100px;
+            border: 3px double var(--gold-primary);
+            overflow: hidden; margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            background: #000;
+        }
+        .char-avatar { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.2); }
+        .char-name { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold-primary); text-transform: uppercase; }
+
+        .combat-center { display: flex; flex-direction: column; justify-content: space-between; }
+
+        .stat-row { margin-bottom: 15px; }
+        .stat-header { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; font-family: 'Cinzel', serif; }
+        .stat-track { height: 8px; background: #000; border: 1px solid #333; overflow: hidden; }
+        .stat-fill { height: 100%; width: 100%; transition: width 0.4s; }
+        .hp-fill { background: linear-gradient(90deg, #8a1c1c, #b71c1c); }
+        .mp-fill { background: linear-gradient(90deg, #2c3e50, #4a6fa5); }
+        .xp-fill { background: var(--gold-primary); height: 4px; margin-top: 5px; }
+
+        .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .skill-btn {
+            background: linear-gradient(to bottom, #222, #151515);
+            border: 1px solid #444;
+            color: var(--text-main);
+            padding: 15px;
+            font-family: 'Cinzel', serif; font-weight: bold;
+            cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
+            text-shadow: 1px 1px 0 #000;
+        }
+        .skill-btn:hover:not(:disabled) {
+            background: #333; border-color: var(--gold-primary); color: #fff;
+            transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .skill-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
+        
+        .skill-btn.locked { opacity: 0.7; cursor: wait; }
+        .skill-cost { font-size: 0.7rem; color: var(--mana); font-family: 'Lato', sans-serif; }
+
+        .log-panel {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            font-family: 'Lato', sans-serif;
+            display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .log-entry { margin-bottom: 6px; opacity: 0; animation: slideIn 0.3s forwards; border-left: 2px solid transparent; padding-left: 8px; }
+        .log-p { border-color: var(--gold-primary); color: #e0e0e0; }
+        .log-e { border-color: var(--danger); color: #ff9999; }
+        .log-s { border-color: #666; color: #aaa; font-style: italic; }
+        .log-crit { border-color: #ffeb3b; color: #ffeb3b; font-weight: bold; }
+        .log-lvlup { border-color: #fff; color: #fff; text-transform: uppercase; font-weight: bold; background: rgba(255,255,255,0.1); }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Efeitos */
+        .dmg-float {
+            position: absolute; pointer-events: none;
+            font-family: 'Cinzel', serif; font-weight: 900; font-size: 3rem;
+            animation: floatUp 0.8s ease-out forwards; z-index: 100;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .dmg-p { color: #fff; }
+        .dmg-e { color: var(--danger-bright); font-size: 4rem; }
+        .dmg-c { color: var(--gold-primary); font-size: 5rem; }
+        .dmg-h { color: #4ade80; }
+        
+        @keyframes floatUp { 0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, -40px) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -100px) scale(1); opacity: 0; } }
+
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+
+        /* Modais */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 300;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.5s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        
+        .victory-box { text-align: center; transform: scale(0.8); transition: 0.5s; }
+        .modal-overlay.active .victory-box { transform: scale(1); }
+        
+        .victory-title { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--gold-primary); text-shadow: 0 0 30px var(--gold-primary); margin-bottom: 20px; }
+        .death-title { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--danger); text-shadow: 0 0 30px var(--danger); margin-bottom: 20px; }
+        
+        .modal-btn {
+            background: transparent; border: 2px solid; 
+            padding: 15px 40px; font-size: 1.2rem; font-family: 'Cinzel', serif; font-weight: bold;
+            cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-block; margin-top: 20px;
+        }
+        .btn-win { color: var(--gold-primary); border-color: var(--gold-primary); }
+        .btn-win:hover { background: var(--gold-primary); color: #000; box-shadow: 0 0 30px var(--gold-glow); }
+        .btn-die { color: var(--danger); border-color: var(--danger); }
+        .btn-die:hover { background: var(--danger); color: #fff; box-shadow: 0 0 30px var(--danger); }
+
+        @media (max-width: 900px) {
+            .player-hud { grid-template-columns: 1fr; height: auto; padding: 15px; gap: 15px; }
+            .char-panel, .log-panel { display: none; }
+            .enemy-sprite { width: 220px; height: 220px; }
+            .enemy-info { top: -60px; width: 280px; }
+            .battle-stage { align-items: flex-end; padding-bottom: 20px; }
+        }
+    </style>
 </head>
 <body>
 
-<div id="story-intro">
-    <p id="story-text"></p>
-    <h1 id="stage-title">FASE 2</h1>
-</div>
+    <!-- Tela de Intro -->
+    <div id="intro-layer">
+        <p class="intro-text" id="introText"></p>
+        <h1 class="intro-title" id="introTitle">FASE 2: AS SOMBRAS</h1>
+    </div>
 
-<div class="vignette-overlay"></div>
+    <div class="wave-indicator" id="waveIndicator">Onda 1 / 3</div>
 
-<div class="battle-screen">
-    <div class="combatants-area">
-        <div class="combatant-card" id="playerCard">
-            <h2 id="playerName"></h2>
-            <img src="{{ asset($character->avatar) }}" class="combatant-avatar" alt="Avatar do Jogador">
-            <div class="stat-bar"><div class="stat-bar-fill hp" id="playerHpBar"></div><div class="stat-bar-text" id="playerHpText"></div></div>
-            <div class="stat-bar"><div class="stat-bar-fill mp" id="playerMpBar"></div><div class="stat-bar-text" id="playerMpText"></div></div>
-            <div class="stat-bar"><div class="stat-bar-fill xp" id="playerXpBar"></div><div class="stat-bar-text" id="playerXpText"></div></div>
-            <div class="player-inventory">
-                <div class="inventory-item">OURO: <span id="playerGold"></span></div>
-                <div class="inventory-item">POÇÕES: <span id="playerPotions"></span></div>
+    <section class="battle-stage" id="battleStage">
+        <div class="enemy-container" id="enemyContainer">
+            <div class="enemy-info">
+                <div class="enemy-name" id="enemyName">...</div>
+                <div class="bar-track-enemy">
+                    <div class="bar-fill-enemy" id="enemyHpFill"></div>
+                </div>
             </div>
-            <div class="actions-grid" id="actionsGrid"></div>
+            <img src="" class="enemy-sprite" id="enemySprite">
         </div>
-        <div class="combatant-card" id="enemyCard">
-            <h2 id="enemyName"></h2>
-            <img src="" class="combatant-avatar" id="enemyAvatar" alt="Avatar do Inimigo">
-            <div class="stat-bar"><div class="stat-bar-fill hp" id="enemyHpBar"></div><div class="stat-bar-text" id="enemyHpText"></div></div>
+    </section>
+
+    <section class="player-hud" id="playerHud">
+        <div class="char-panel">
+            <div class="char-avatar-frame">
+                <img src="{{ asset($character->avatar) }}" class="char-avatar">
+            </div>
+            <div class="char-name">{{ $character->name }}</div>
+            <div style="font-size: 0.8rem; color: #888; margin-top: 5px;">Nível <span id="lvlDisplay">{{ $character->level }}</span></div>
+            <div style="color: #c5a059; margin-top: 5px;">💰 <span id="goldDisplay">{{ $character->gold ?? 0 }}</span></div>
+        </div>
+
+        <div class="combat-center">
+            <div>
+                <div class="stat-row">
+                    <div class="stat-header"><span>Vitalidade</span> <span id="hpText">--</span></div>
+                    <div class="stat-track"><div class="stat-fill hp-fill" id="hpFill"></div></div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-header"><span>Mana</span> <span id="mpText">--</span></div>
+                    <div class="stat-track"><div class="stat-fill mp-fill" id="mpFill"></div></div>
+                </div>
+                <div class="stat-track xp-fill" style="height: 4px; background: #333; border:none;">
+                    <div class="stat-fill" id="xpFill" style="background: var(--gold-primary);"></div>
+                </div>
+            </div>
+            <div class="skills-grid" id="skillsGrid"></div>
+        </div>
+
+        <div class="log-panel" id="battleLog">
+            <div class="log-entry log-s">O ar está pesado. Algo se aproxima...</div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="endModal">
+        <div class="victory-box">
+            <div class="victory-title">FASE CONCLUÍDA</div>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">As sombras recuam. O mercador aguarda.</p>
+            <a href="{{ route('character.shop', ['id' => $character->id, 'next_stage' => 'play3']) }}" class="modal-btn btn-win">Visitar Mercador</a>
         </div>
     </div>
-    <div class="battle-log" id="battleLog"></div>
-</div>
 
-<div class="modal-overlay" id="endgameModal"> </div>
+    <div class="modal-overlay" id="deathModal">
+        <div class="victory-box">
+            <div class="death-title">VOCÊ MORREU</div>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">Sua jornada termina na escuridão.</p>
+            <button onclick="window.location.reload()" class="modal-btn btn-die">Tentar Novamente</button>
+        </div>
+    </div>
 
-<script>
-const storyText = `APÓS A VITÓRIA, {{ $character->name }} VIAJA PARA AS TERRAS SOMBRIAS DO NORTE. UM MAL ANTIGO DESPERTOU, E NOVOS DESAFIOS O AGUARDAM...`;
-
-const Intro = {
-    storyContainer: document.getElementById('story-intro'), storyTextEl: document.getElementById('story-text'), stageTitleEl: document.getElementById('stage-title'), battleScreenEl: document.querySelector('.battle-screen'),
-    typewriter(text, i = 0) { if (i < text.length) { this.storyTextEl.innerHTML += text.charAt(i); setTimeout(() => this.typewriter(text, i + 1), 50); } else { setTimeout(() => this.showStageTitle(), 2000); } },
-    showStageTitle() { this.stageTitleEl.classList.add('visible'); setTimeout(() => this.hideIntro(), 2500); },
-    hideIntro() { this.storyContainer.style.opacity = '0'; this.storyContainer.addEventListener('transitionend', () => { this.storyContainer.remove(); this.showBattleScreen(); }, { once: true }); },
-    showBattleScreen() { this.battleScreenEl.classList.add('visible'); Game.init(); },
-    start() { this.typewriter(storyText); }
-};
-
-const Game = {
-    state: {
-        player: {
+    <script>
+        // --- Dados e Config ---
+        const HERO = {
+            id: {{ $character->id }},
             name: "{{ $character->name }}",
-            hp: {{ $character->hp }}, maxHp: {{ $character->hp }},
-            mp: {{ $character->mp }}, maxMp: {{ $character->mp }},
-            attack: {{ $character->attack }}, defense: {{ $character->defense }},
-            sp_attack: {{ $character->special_attack }}, sp_defense: {{ $character->special_defense }},
-            speed: {{ $character->speed }},
-            level: {{ $character->level }}, 
+            level: {{ $character->level }},
+            hp: {{ $character->hp }},
+            maxHp: {{ $character->hp }},
+            mp: {{ $character->mp }},
+            maxMp: {{ $character->mp }},
             xp: {{ $character->exp ?? 0 }},
+            nextXp: {{ 100 * $character->level }}, // Exemplo simplificado
+            atk: {{ $character->attack }},
+            def: {{ $character->defense }},
+            spAtk: {{ $character->special_attack }},
             gold: {{ $character->gold ?? 0 }},
-            potions: {{ $character->potions ?? 3 }},
-            xpToNextLevel: 150,
-        },
-        enemy: {},
-        enemies: [
-            { name:"Cavaleiro Caído", hp:120, attack:20, defense:15, speed: 12, img:"{{ asset('img/knight.png') }}", xp: 150, gold: 50, specialChance: 0.2 },
-            { name:"Mago Sombrio", hp:100, attack:30, defense:10, speed: 18, img:"{{ asset('img/wizard.png') }}", xp: 200, gold: 75, specialChance: 0.35 },
-            { name:"Lorde Demônio", hp:250, attack:35, defense:20, speed: 15, img:"{{ asset('img/demon.png') }}", xp: 500, gold: 200, specialChance: 0.4 }
-        ],
-        currentEnemyIndex: 0,
-        gameState: 'PLAYER_TURN',
-    },
-    
-    elements: {
-        player: { card: document.getElementById('playerCard'), name: document.getElementById('playerName'), hpBar: document.getElementById('playerHpBar'), hpText: document.getElementById('playerHpText'), mpBar: document.getElementById('playerMpBar'), mpText: document.getElementById('playerMpText'), xpBar: document.getElementById('playerXpBar'), xpText: document.getElementById('playerXpText'), actions: document.getElementById('actionsGrid'), goldDisplay: document.getElementById('playerGold'), potionsDisplay: document.getElementById('playerPotions') },
-        enemy: { card: document.getElementById('enemyCard'), name: document.getElementById('enemyName'), hpBar: document.getElementById('enemyHpBar'), hpText: document.getElementById('enemyHpText'), avatar: document.getElementById('enemyAvatar') },
-        log: document.getElementById('battleLog'),
-        modal: { container: document.getElementById('endgameModal'), title: document.getElementById('modalTitle'), text: document.getElementById('modalText') }
-    },
-    
-    actions: {
-        attack: { name: 'ATAQUE', cost: 0, type: 'mp', target: 'enemy', basePower: 1, stat: 'attack' },
-        skill: { name: 'MAGIA', cost: 10, type: 'mp', target: 'enemy', basePower: 1.5, stat: 'sp_attack' },
-        ultimate: { name: 'ESPECIAL', cost: 25, type: 'mp', target: 'enemy', basePower: 2.5, stat: 'sp_attack' },
-        potion: { name: 'POÇÃO', cost: 1, type: 'potion', target: 'player', basePower: 60, stat: 'heal' },
-    },
+            potions: {{ $character->potions ?? 3 }}
+        };
 
-    init() { this.loadEnemy(); this.renderActionButtons(); this.updateUI(); this.logMessage(`UMA SOMBRA EMERGE... ${this.state.enemy.name.toUpperCase()} APARECE!`, 'log-system'); },
-    
-    executeTurn(actionKey) {
-        if (this.state.gameState !== 'PLAYER_TURN') return;
-        const action = this.actions[actionKey];
-        if (action.type === 'mp' && this.state.player.mp < action.cost) { this.logMessage('MP INSUFICIENTE!', 'log-system'); return; }
-        if (action.type === 'potion' && this.state.player.potions <= 0) { this.logMessage('SEM POÇÕES!', 'log-system'); return; }
-        this.setGameState('PROCESSING');
-        if (action.type === 'mp') this.state.player.mp -= action.cost; if (action.type === 'potion') this.state.player.potions--;
-        this.logMessage(`${this.state.player.name} USA ${action.name}!`, 'log-player');
-        let value=0, isCrit=false; if (action.stat === 'heal') { value = action.basePower; this.state.player.hp = Math.min(this.state.player.maxHp, this.state.player.hp + value); this.showPopup(value, this.elements.player.card, true); this.logMessage(`${this.state.player.name} RECUPERA ${value} HP.`, 'log-heal'); } else { const power = this.state.player[action.stat] * action.basePower; const defense = (action.stat === 'attack') ? this.state.enemy.defense : 0; let damage = Math.floor(Math.max(1, (power - defense) * (Math.random() * 0.4 + 0.8))); if (Math.random() < 0.2) { damage = Math.floor(damage * 1.5); isCrit = true; this.logMessage('ACERTO CRÍTICO!', 'log-crit'); this.elements.player.card.classList.add('shake'); setTimeout(() => this.elements.player.card.classList.remove('shake'), 400); } this.state.enemy.hp -= damage; this.elements.enemy.card.classList.add('flash-red'); setTimeout(() => this.elements.enemy.card.classList.remove('flash-red'), 200); this.showPopup(damage, this.elements.enemy.card, false, isCrit); }
-        this.updateUI();
-        if (this.state.enemy.hp <= 0) {
-            const defeatedEnemy = this.state.enemies[this.state.currentEnemyIndex];
-            this.logMessage(`${defeatedEnemy.name.toUpperCase()} DERROTADO!`, 'log-system');
-            const goldGained = defeatedEnemy.gold;
-            this.state.player.gold += goldGained;
-            this.logMessage(`+${goldGained} OURO!`, 'log-crit');
-            this.gainXP(defeatedEnemy.xp);
-            setTimeout(() => this.nextEnemy(), 2000);
-            return;
+        const ENEMIES = [
+            { name: "Cavaleiro Caído", hp: 200, maxHp: 200, atk: 25, xp: 150, gold: 50, img: "{{ asset('img/knight.png') }}" },
+            { name: "Mago Sombrio", hp: 180, maxHp: 180, atk: 35, xp: 200, gold: 75, img: "{{ asset('img/wizard.png') }}" },
+            { name: "Lorde Demônio", hp: 450, maxHp: 450, atk: 45, xp: 500, gold: 200, img: "{{ asset('img/demon.png') }}" }
+        ];
+
+        const STORY_TEXT = `Após a vitória inicial, ${HERO.name} viaja para as Terras Sombrias do Norte. Um mal antigo despertou, e novos desafios o aguardam...`;
+
+        // --- Sistema de Jogo ---
+        class Game {
+            constructor() {
+                this.wave = 0;
+                this.enemy = null;
+                this.turnLocked = false;
+                
+                this.ui = {
+                    introLayer: document.getElementById('intro-layer'),
+                    introText: document.getElementById('introText'),
+                    introTitle: document.getElementById('introTitle'),
+                    battleStage: document.getElementById('battleStage'),
+                    playerHud: document.getElementById('playerHud'),
+                    waveInd: document.getElementById('waveIndicator'),
+                    
+                    // Battle Elements
+                    enemyName: document.getElementById('enemyName'),
+                    enemySprite: document.getElementById('enemySprite'),
+                    enemyFill: document.getElementById('enemyHpFill'),
+                    hpFill: document.getElementById('hpFill'),
+                    hpText: document.getElementById('hpText'),
+                    mpFill: document.getElementById('mpFill'),
+                    mpText: document.getElementById('mpText'),
+                    xpFill: document.getElementById('xpFill'),
+                    gold: document.getElementById('goldDisplay'),
+                    lvl: document.getElementById('lvlDisplay'),
+                    
+                    container: document.getElementById('enemyContainer'),
+                    skills: document.getElementById('skillsGrid'),
+                    log: document.getElementById('battleLog')
+                };
+
+                this.runIntro();
+            }
+
+            // --- Intro Sequencer ---
+            runIntro() {
+                let i = 0;
+                const typeWriter = () => {
+                    if (i < STORY_TEXT.length) {
+                        this.ui.introText.innerHTML += STORY_TEXT.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 30);
+                    } else {
+                        setTimeout(() => {
+                            this.ui.introTitle.classList.add('show');
+                            setTimeout(() => this.startBattle(), 2500);
+                        }, 500);
+                    }
+                };
+                typeWriter();
+            }
+
+            startBattle() {
+                // Fade Out Intro
+                this.ui.introLayer.style.opacity = 0;
+                setTimeout(() => {
+                    this.ui.introLayer.remove();
+                    this.ui.battleStage.style.opacity = 1;
+                    this.ui.playerHud.style.opacity = 1;
+                    this.ui.waveInd.style.opacity = 1;
+                    this.loadWave();
+                }, 1500);
+            }
+
+            // --- Battle Logic ---
+            loadWave() {
+                if (this.wave >= ENEMIES.length) {
+                    this.victory();
+                    return;
+                }
+
+                const template = ENEMIES[this.wave];
+                this.enemy = { ...template };
+                
+                this.ui.waveInd.textContent = `Onda ${this.wave + 1} / ${ENEMIES.length}`;
+                this.ui.enemyName.textContent = this.enemy.name;
+                this.ui.enemySprite.src = this.enemy.img;
+                this.ui.enemySprite.onerror = () => this.ui.enemySprite.src = 'https://via.placeholder.com/300?text=Chefe';
+                
+                this.updateUI();
+                this.renderSkills();
+                this.log(`<strong>${this.enemy.name}</strong> bloqueia o caminho!`, 's');
+                
+                // Animation Entry
+                this.ui.container.style.opacity = 0;
+                this.ui.container.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    this.ui.container.style.opacity = 1;
+                    this.ui.container.style.transform = 'scale(1)';
+                }, 100);
+            }
+
+            renderSkills() {
+                const skills = [
+                    { id: 'atk', name: 'Ataque', cost: 0, mult: 1, stat: 'atk' },
+                    { id: 'skill', name: 'Magia', cost: 15, mult: 1.5, stat: 'spAtk' },
+                    { id: 'ult', name: 'Ultimate', cost: 40, mult: 2.5, stat: 'spAtk' },
+                    { id: 'heal', name: `Poção (${HERO.potions})`, cost: 0, type: 'heal' }
+                ];
+
+                this.ui.skills.innerHTML = '';
+                skills.forEach(s => {
+                    const btn = document.createElement('button');
+                    btn.className = 'skill-btn';
+                    
+                    // Check locked status
+                    if (this.turnLocked) btn.classList.add('locked');
+                    
+                    // Check resources
+                    if (s.cost > HERO.mp || (s.type === 'heal' && HERO.potions <= 0)) {
+                        btn.disabled = true;
+                    }
+
+                    btn.innerHTML = `<span>${s.name}</span> <span class="skill-cost">${s.cost > 0 ? s.cost + ' MP' : ''}</span>`;
+                    
+                    btn.onclick = () => {
+                        if (!this.turnLocked && !btn.disabled) this.playerTurn(s);
+                    };
+                    this.ui.skills.appendChild(btn);
+                });
+            }
+
+            async playerTurn(skill) {
+                this.turnLocked = true;
+                this.renderSkills(); // Update UI lock
+
+                if (skill.cost > 0) HERO.mp -= skill.cost;
+
+                if (skill.type === 'heal') {
+                    HERO.potions--;
+                    const heal = 80;
+                    HERO.hp = Math.min(HERO.maxHp, HERO.hp + heal);
+                    this.spawnText(heal, 'p', false, true);
+                    this.log(`${HERO.name} usa uma poção.`, 'p');
+                } else {
+                    // Dano
+                    const power = skill.stat === 'atk' ? HERO.atk : HERO.spAtk;
+                    const base = power * skill.mult;
+                    const dmg = Math.floor(base * (Math.random() * 0.4 + 0.8));
+                    const crit = Math.random() < 0.2;
+                    const finalDmg = crit ? Math.floor(dmg * 1.5) : dmg;
+
+                    this.log(`${HERO.name} usa <strong>${skill.name}</strong>!`, 'p');
+                    
+                    await this.wait(300);
+                    this.enemy.hp = Math.max(0, this.enemy.hp - finalDmg);
+                    this.spawnText(finalDmg, 'e', crit);
+                    this.ui.container.classList.add('shake', 'hit-flash');
+                    setTimeout(() => this.ui.container.classList.remove('shake', 'hit-flash'), 400);
+                }
+
+                this.updateUI();
+
+                if (this.enemy.hp <= 0) {
+                    await this.wait(500);
+                    this.winWave();
+                } else {
+                    setTimeout(() => this.enemyTurn(), 1200);
+                }
+            }
+
+            async enemyTurn() {
+                if (HERO.hp <= 0) return;
+
+                const dmg = Math.floor(this.enemy.atk * (Math.random() * 0.4 + 0.8));
+                const actualDmg = Math.max(1, dmg - Math.floor(HERO.def * 0.2));
+
+                this.ui.container.style.transform = 'scale(1.1)';
+                setTimeout(() => this.ui.container.style.transform = 'scale(1)', 200);
+
+                await this.wait(300);
+                HERO.hp = Math.max(0, HERO.hp - actualDmg);
+                this.spawnText(actualDmg, 'p');
+                this.log(`${this.enemy.name} ataca!`, 'e');
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 400);
+
+                this.updateUI();
+
+                if (HERO.hp <= 0) {
+                    await this.wait(1000);
+                    document.getElementById('deathModal').classList.add('active');
+                } else {
+                    HERO.mp = Math.min(HERO.maxMp, HERO.mp + 3); // MP Regen
+                    this.turnLocked = false;
+                    this.updateUI();
+                    this.renderSkills();
+                }
+            }
+
+            async winWave() {
+                this.log(`${this.enemy.name} foi derrotado!`, 's');
+                
+                // Rewards
+                const goldGain = ENEMIES[this.wave].gold;
+                const xpGain = ENEMIES[this.wave].xp;
+                HERO.gold += goldGain;
+                this.gainXp(xpGain);
+                
+                this.log(`+${goldGain} Ouro | +${xpGain} XP`, 'log-crit');
+                this.updateUI();
+                
+                // Save Progress
+                await this.saveProgress();
+
+                await this.wait(1500);
+                this.wave++;
+                this.turnLocked = false;
+                this.loadWave();
+            }
+
+            gainXp(amount) {
+                HERO.xp += amount;
+                if (HERO.xp >= HERO.nextXp) {
+                    HERO.xp -= HERO.nextXp;
+                    HERO.level++;
+                    HERO.nextXp = Math.floor(HERO.nextXp * 1.5);
+                    HERO.maxHp += 20; HERO.hp = HERO.maxHp;
+                    HERO.maxMp += 10; HERO.mp = HERO.maxMp;
+                    HERO.atk += 5;
+                    HERO.spAtk += 5;
+                    this.log(`LEVEL UP! NÍVEL ${HERO.level}!`, 'log-lvlup');
+                }
+            }
+
+            async saveProgress() {
+                try {
+                    await fetch("{{ route('character.saveProgress', $character->id) }}", {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content 
+                        },
+                        body: JSON.stringify({
+                            hp: HERO.hp, mp: HERO.mp, xp: HERO.xp, level: HERO.level,
+                            gold: HERO.gold, potions: HERO.potions
+                        })
+                    });
+                } catch (e) { console.error("Save failed", e); }
+            }
+
+            // --- Helpers ---
+            spawnText(val, target, crit, heal) {
+                const el = document.createElement('div');
+                el.textContent = val;
+                el.className = 'dmg-float';
+                
+                if (heal) { el.classList.add('dmg-h'); el.textContent = "+" + val; }
+                else if (target === 'p') { el.classList.add('dmg-p'); el.style.color = '#e74c3c'; }
+                else { 
+                    el.classList.add('dmg-e'); 
+                    if (crit) el.classList.add('dmg-c');
+                }
+
+                const rect = target === 'e' ? this.ui.container.getBoundingClientRect() : this.ui.hpFill.getBoundingClientRect();
+                const rand = (Math.random() - 0.5) * 60;
+                
+                el.style.left = (rect.left + rect.width/2 + rand) + 'px';
+                el.style.top = (rect.top) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 800);
+            }
+
+            updateUI() {
+                this.ui.hpFill.style.width = (HERO.hp / HERO.maxHp * 100) + '%';
+                this.ui.hpText.textContent = `${Math.floor(HERO.hp)}/${HERO.maxHp}`;
+                this.ui.mpFill.style.width = (HERO.mp / HERO.maxMp * 100) + '%';
+                this.ui.mpText.textContent = `${Math.floor(HERO.mp)}/${HERO.maxMp}`;
+                
+                const enemyPct = this.enemy ? (this.enemy.hp / this.enemy.maxHp * 100) : 0;
+                this.ui.enemyFill.style.width = enemyPct + '%';
+
+                this.ui.gold.textContent = HERO.gold;
+                this.ui.lvl.textContent = HERO.level;
+                
+                // XP Bar (Optional visual)
+                if(this.ui.xpFill) this.ui.xpFill.style.width = (HERO.xp / HERO.nextXp * 100) + '%';
+            }
+
+            log(msg, type) {
+                const d = document.createElement('div');
+                d.className = `log-entry log-${type}`;
+                d.innerHTML = msg;
+                this.ui.log.appendChild(d);
+                this.ui.log.scrollTop = this.ui.log.scrollHeight;
+            }
+
+            victory() {
+                document.getElementById('endModal').classList.add('active');
+            }
+
+            wait(ms) { return new Promise(r => setTimeout(r, ms)); }
         }
-        setTimeout(() => this.enemyTurn(), 1500);
-    },
 
-    enemyTurn() { this.setGameState('ENEMY_TURN'); let damage; if (Math.random() < this.state.enemy.specialChance) { damage = Math.floor(Math.max(1, (this.state.enemy.attack * 1.5 - this.state.player.defense) * (Math.random() * 0.4 + 0.8))); this.logMessage(`${this.state.enemy.name.toUpperCase()} USA ATAQUE PODEROSO!`, 'log-enemy'); } else { damage = Math.floor(Math.max(1, (this.state.enemy.attack - this.state.player.defense) * (Math.random() * 0.4 + 0.8))); this.logMessage(`${this.state.enemy.name.toUpperCase()} ATACA!`, 'log-enemy'); } this.state.player.hp -= damage; this.elements.player.card.classList.add('flash-red'); setTimeout(() => this.elements.player.card.classList.remove('flash-red'), 200); this.showPopup(damage, this.elements.player.card, false); this.state.player.mp = Math.min(this.state.player.maxMp, this.state.player.mp + 5); this.updateUI(); if (this.state.player.hp <= 0) { this.logMessage('VOCÊ FOI DERROTADO...', 'log-system'); this.gameOver(false); return; } setTimeout(() => this.setGameState('PLAYER_TURN'), 1000); },
-    gainXP(amount) { this.logMessage(`+${amount} XP!`, 'log-crit'); this.state.player.xp += amount; while (this.state.player.xp >= this.state.player.xpToNextLevel) { this.state.player.xp -= this.state.player.xpToNextLevel; this.state.player.level++; this.state.player.xpToNextLevel = Math.floor(this.state.player.xpToNextLevel * 1.5); this.state.player.maxHp += 20; this.state.player.maxMp += 15; this.state.player.attack += 5; this.state.player.defense += 4; this.state.player.sp_attack += 4; this.state.player.hp = this.state.player.maxHp; this.state.player.mp = this.state.player.maxMp; this.logMessage(`LEVEL UP! NÍVEL ${this.state.player.level}!`, 'log-lvlup'); } this.updateUI(); },
-    nextEnemy() { this.state.currentEnemyIndex++; if (this.state.currentEnemyIndex >= this.state.enemies.length) { this.gameOver(true); return; } this.loadEnemy(); this.updateUI(); this.logMessage(`UMA NOVA AMEAÇA: ${this.state.enemy.name.toUpperCase()}!`, 'log-system'); this.setGameState('PLAYER_TURN'); },
-    loadEnemy() { this.state.enemy = { ...this.state.enemies[this.state.currentEnemyIndex] }; this.state.enemy.maxHp = this.state.enemy.hp; },
-    
-    async gameOver(isVictory) {
-        this.setGameState('GAME_OVER');
-        if (isVictory) {
-            this.logMessage('FASE CONCLUÍDA!', 'log-lvlup');
-            await this.saveProgress();
-            this.logMessage('VENDEDOR MÁGICO ENCONTRADO...', 'log-system');
-            setTimeout(() => { window.location.href = "{{ route('character.shop', ['id' => $character->id, 'next_stage' => 'play3']) }}"; }, 1500);
-        } else { /* lógica de derrota */ }
-    },
-    
-    async saveProgress() {
-        const playerData = this.state.player;
-        try { await fetch("{{ route('character.saveProgress', $character->id) }}", { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }, body: JSON.stringify(playerData) }); } catch (error) { console.error('Erro ao salvar o progresso:', error); }
-    },
-
-    updateUI() {
-        const { player, enemy } = this.state;
-        const { player: playerEl, enemy: enemyEl } = this.elements;
-        playerEl.name.textContent = `${player.name} LV ${player.level}`;
-        playerEl.hpBar.style.width = `${Math.max(0, player.hp / player.maxHp * 100)}%`; playerEl.hpText.textContent = `HP: ${Math.max(0, player.hp)}/${player.maxHp}`;
-        playerEl.mpBar.style.width = `${Math.max(0, player.mp / player.maxMp * 100)}%`; playerEl.mpText.textContent = `MP: ${Math.max(0, player.mp)}/${player.maxMp}`;
-        playerEl.xpBar.style.width = `${Math.max(0, player.xp / player.xpToNextLevel * 100)}%`; playerEl.xpText.textContent = `XP: ${player.xp}/${player.xpToNextLevel}`;
-        playerEl.goldDisplay.textContent = player.gold;
-        playerEl.potionsDisplay.textContent = player.potions;
-        enemyEl.name.textContent = enemy.name.toUpperCase(); enemyEl.avatar.src = enemy.img; enemyEl.hpBar.style.width = `${Math.max(0, enemy.hp / enemy.maxHp * 100)}%`; enemyEl.hpText.textContent = `HP: ${Math.max(0, enemy.hp)}/${enemy.maxHp}`;
-        const potionBtn = this.elements.player.actions.querySelector('[data-action-key="potion"]');
-        if (potionBtn) {
-            potionBtn.innerHTML = `POÇÃO (${player.potions})`;
-            potionBtn.disabled = player.potions <= 0 || this.state.gameState !== 'PLAYER_TURN';
-        }
-    },
-    
-    renderActionButtons() {
-        this.elements.player.actions.innerHTML = '';
-        for (const key in this.actions) { const action = this.actions[key]; const btn = document.createElement('button'); btn.className = 'action-btn'; btn.dataset.actionKey = key; btn.innerHTML = action.name; btn.onclick = () => this.executeTurn(key); this.elements.player.actions.appendChild(btn); }
-    },
-    
-    logMessage(message, className = '') { const p = document.createElement('p'); p.innerHTML = message; if (className) p.className = className; this.elements.log.appendChild(p); this.elements.log.scrollTop = this.elements.log.scrollHeight; },
-    showPopup(text, targetCard, isHeal = false, isCrit = false) { const popup = document.createElement('div'); popup.className = 'damage-popup'; popup.textContent = text; if (isHeal) popup.classList.add('heal'); if (isCrit) popup.classList.add('crit'); targetCard.appendChild(popup); setTimeout(() => popup.remove(), 1000); },
-    setGameState(newState) { this.state.gameState = newState; const buttons = this.elements.player.actions.querySelectorAll('button'); buttons.forEach(btn => { if(btn.dataset.actionKey !== 'potion') { btn.disabled = (newState !== 'PLAYER_TURN'); } else { btn.disabled = (this.state.player.potions <= 0 || newState !== 'PLAYER_TURN'); } }); }
-};
-
-document.addEventListener('DOMContentLoaded', () => Intro.start());
-</script>
+        document.addEventListener('DOMContentLoaded', () => new Game());
+    </script>
 </body>
 </html>

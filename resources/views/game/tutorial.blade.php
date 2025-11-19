@@ -9,23 +9,30 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --bg-deep: #000000;
-            --gold-primary: #cfb568;
-            --gold-dim: #8a7331;
-            --text-ghost: #aab;
-            --text-main: #e0e0e0;
+            /* --- PALETA VINLAND (Nórdica / Crua) --- */
+            --bg-deep: #0b0c10;
+            --blood-red: #8a1c1c;
+            --cold-steel: #a8b2ba;
+            --parchment: #dcd6c8;
+            --wood-dark: #241b18;
+            
+            --text-main: #dcd6c8;
+            --text-muted: #8899a6;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         .no-js body { visibility: hidden; }
 
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Crimson Text', serif;
             background-color: var(--bg-deep);
+            /* Fundo consistente com as outras páginas */
+            background: linear-gradient(to bottom, rgba(11, 12, 16, 0.8), rgba(11, 12, 16, 0.95)), url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
+            background-size: cover;
             color: var(--text-main);
             height: 100vh;
             overflow: hidden;
@@ -36,22 +43,23 @@
             position: relative;
         }
 
-        /* --- Fundo Atmosférico (Névoa) --- */
+        /* --- Fundo Atmosférico (Neve/Cinzas) --- */
         .fog-layer {
             position: absolute; inset: 0;
-            background: url("{{ asset('img/fog-texture.png') }}") repeat-x; /* Se não tiver imagem, o gradiente abaixo resolve */
-            background: radial-gradient(circle at 50% 50%, #1a1c29 0%, #000000 80%);
+            background: radial-gradient(circle at 50% 50%, transparent 0%, #000000 90%);
             z-index: -2;
-            opacity: 0.8;
+            pointer-events: none;
         }
         
-        /* Partículas sutis (Opcional - CSS puro) */
+        /* Partículas de Cinzas/Neve */
         .dust {
             position: absolute; inset: 0; z-index: -1;
-            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+');
-            animation: drift 100s linear infinite;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZGNkNmM4IiBmaWxsLW9wYWNpdHk9IjAuMSIvPjwvc3ZnPg==');
+            animation: snowfall 60s linear infinite;
+            opacity: 0.4;
+            pointer-events: none;
         }
-        @keyframes drift { from { background-position: 0 0; } to { background-position: 1000px 500px; } }
+        @keyframes snowfall { from { background-position: 0 0; } to { background-position: 100px 500px; } }
 
         /* --- Container da Narrativa --- */
         .cinematic-container {
@@ -59,53 +67,61 @@
             width: 90%;
             text-align: center;
             z-index: 10;
-            padding: 40px;
+            padding: 60px 40px;
             position: relative;
+            /* Moldura sutil */
+            border-top: 1px solid rgba(168, 178, 186, 0.2);
+            border-bottom: 1px solid rgba(168, 178, 186, 0.2);
+            background: rgba(11, 12, 16, 0.6);
+            backdrop-filter: blur(5px);
         }
 
-        /* Avatar do Narrador (Espectral) */
+        /* Avatar do Narrador (Estilo Retrato Antigo) */
         .oracle-avatar {
-            width: 120px; height: 120px;
+            width: 140px; height: 140px;
             border-radius: 50%;
-            border: 2px solid var(--gold-dim);
-            box-shadow: 0 0 30px rgba(207, 181, 104, 0.15);
-            margin-bottom: 40px;
+            border: 4px double var(--cold-steel); /* Borda dupla de aço */
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            margin-bottom: 30px;
             opacity: 0;
-            transform: scale(0.8);
-            animation: avatarReveal 2s ease forwards;
+            transform: scale(0.9);
+            animation: avatarReveal 2.5s ease forwards;
             object-fit: cover;
-            filter: sepia(50%) contrast(120%);
+            filter: sepia(20%) grayscale(60%) contrast(110%); /* Look desbotado */
         }
 
         .narrator-name {
             font-family: 'Cinzel', serif;
-            color: var(--gold-dim);
-            font-size: 0.9rem;
+            color: var(--blood-red); /* Nome em vermelho sangue */
+            font-size: 1.1rem;
             letter-spacing: 4px;
+            font-weight: bold;
             text-transform: uppercase;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
             opacity: 0;
             animation: fadeUp 1s 1s forwards;
+            text-shadow: 0 2px 10px #000;
         }
 
         /* Texto da História */
         .story-text {
-            font-family: 'Cinzel', serif;
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-family: 'Crimson Text', serif; /* Fonte de livro */
+            font-size: clamp(1.3rem, 4vw, 1.6rem);
             line-height: 1.6;
-            color: var(--text-main);
-            min-height: 150px; /* Evita pulo de layout */
+            color: var(--parchment);
+            font-style: italic;
+            min-height: 160px;
             display: flex;
             align-items: center;
             justify-content: center;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            text-shadow: 1px 1px 2px #000;
         }
 
         .story-segment {
-            display: none; /* Escondido por padrão */
+            display: none; 
             opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 1s ease, transform 1s ease;
+            transform: translateY(15px);
+            transition: opacity 1.2s ease, transform 1.2s ease;
         }
         
         .story-segment.active {
@@ -117,49 +133,60 @@
         .story-segment.exit {
             display: block;
             opacity: 0;
-            transform: translateY(-20px);
+            transform: translateY(-15px);
+            filter: blur(5px); /* Blur ao sair para efeito fantasmagórico */
         }
 
-        .highlight { color: var(--gold-primary); font-weight: 700; text-shadow: 0 0 15px rgba(207, 181, 104, 0.4); }
+        .highlight { 
+            color: var(--blood-red); 
+            font-weight: 700; 
+            text-shadow: 0 0 10px rgba(138, 28, 28, 0.3);
+            font-family: 'Cinzel', serif; /* Destaque com fonte diferente */
+            font-style: normal;
+        }
 
         /* --- Controles --- */
         .controls {
-            margin-top: 50px;
+            margin-top: 60px;
             opacity: 0;
             animation: fadeIn 1s 2s forwards;
         }
 
         .continue-btn {
             background: transparent;
-            border: 1px solid var(--gold-dim);
-            color: var(--gold-dim);
-            padding: 15px 40px;
-            font-family: 'Lato', sans-serif;
+            border: 1px solid var(--cold-steel);
+            color: var(--cold-steel);
+            padding: 16px 45px;
+            font-family: 'Cinzel', serif;
             text-transform: uppercase;
             letter-spacing: 3px;
-            font-size: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s ease;
             position: relative;
             overflow: hidden;
         }
 
         .continue-btn:hover {
-            border-color: var(--gold-primary);
-            color: var(--gold-primary);
-            box-shadow: 0 0 20px rgba(207, 181, 104, 0.2);
+            border-color: var(--blood-red);
+            color: #fff;
+            background: rgba(138, 28, 28, 0.2);
+            box-shadow: 0 0 25px rgba(138, 28, 28, 0.3);
+            transform: translateY(-2px);
         }
 
+        /* Efeito de "corte" ao clicar */
         .continue-btn::after {
-            content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0;
-            background: rgba(255,255,255,0.05); border-radius: 50%;
-            transform: translate(-50%, -50%); transition: width 0.4s, height 0.4s;
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
         }
-        .continue-btn:active::after { width: 200px; height: 200px; }
+        .continue-btn:hover::after { left: 100%; }
 
         /* --- Animações --- */
         @keyframes avatarReveal { to { opacity: 1; transform: scale(1); } }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { to { opacity: 1; } }
 
     </style>
@@ -170,27 +197,29 @@
     <div class="dust"></div>
 
     <main class="cinematic-container">
+        <!-- Certifique-se de ter uma imagem adequada aqui. Se não tiver, use um placeholder. -->
         <img src="{{ asset('img/avatar-4.png') }}" class="oracle-avatar" alt="Oráculo">
         
         <div class="narrator-name">O Oráculo das Cinzas</div>
 
         <div class="story-text" id="storyContainer">
             <p class="story-segment active">
-                O silêncio durou milênios, <span class="highlight">{{ $character->name }}</span>... Mas seu despertar abalou as fundações do mundo.
+                O inverno durou milênios, <span class="highlight">{{ $character->name }}</span>... As lendas foram esquecidas sob a neve.
             </p>
             <p class="story-segment">
-                O Reino Dourado caiu. O que resta são ruínas e espectros alimentados por uma corrupção antiga.
+                Os Deuses Antigos silenciaram. O que resta são os homens, suas espadas e a fome insaciável por poder.
             </p>
             <p class="story-segment">
-                Você não é apenas carne e osso. Você é um <span class="highlight">Vaso de Poder</span>. Mas sem treino, seu espírito quebrará.
+                Você não nasceu para ser um herói de canções. Você nasceu para <span class="highlight">sobreviver</span>. Mas o sangue em suas veias clama por mais.
             </p>
             <p class="story-segment">
-                Caminhe até a <span class="highlight">Forja de Almas</span>. Lá, você definirá se será nossa salvação... ou nossa ruína.
+                Vá até a <span class="highlight">Forja de Almas</span>. Molde seu espírito no aço frio antes que o mundo o quebre.
             </p>
         </div>
 
         <div class="controls">
-            <button id="nextBtn" class="continue-btn">Continuar</button>
+            <button id="nextBtn" class="continue-btn">Avançar</button>
+            <!-- Link para a próxima etapa (Soul Forge) -->
             <a href="{{ route('character.allocate', $character->id) }}" id="finalLink" class="continue-btn" style="display: none;">Entrar na Forja</a>
         </div>
     </main>
@@ -212,7 +241,7 @@
 
                 isAnimating = true;
                 
-                // Fade out atual
+                // Fase 1: Saída do texto atual (Fade Out + Blur)
                 const currentSeg = segments[currentIndex];
                 currentSeg.classList.remove('active');
                 currentSeg.classList.add('exit');
@@ -221,24 +250,24 @@
                     currentSeg.classList.remove('exit');
                     currentSeg.style.display = 'none';
                     
-                    // Fade in próximo
+                    // Fase 2: Entrada do próximo texto
                     currentIndex++;
                     const nextSeg = segments[currentIndex];
                     nextSeg.style.display = 'block';
                     
-                    // Pequeno delay para o browser renderizar o display:block antes da opacidade
+                    // Forçar reflow para animação funcionar
                     requestAnimationFrame(() => {
                         nextSeg.classList.add('active');
                         isAnimating = false;
 
-                        // Checa se é o último slide
+                        // Checa se é o último slide para trocar o botão
                         if (currentIndex === segments.length - 1) {
                             nextBtn.style.display = 'none';
                             finalLink.style.display = 'inline-block';
-                            finalLink.style.animation = 'fadeIn 0.5s forwards';
+                            finalLink.style.animation = 'fadeIn 0.8s forwards';
                         }
                     });
-                }, 600); // Tempo da transição CSS
+                }, 1000); // Sincronizado com a transição CSS (1.2s um pouco menos para fluidez)
             });
         });
     </script>

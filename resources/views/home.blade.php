@@ -17,9 +17,16 @@
             --bg-deep: #050505;
             --bg-gradient: radial-gradient(circle at center, #1a1c29 0%, #000000 100%);
             
+            /* Dourado (mantido para bordas e detalhes) */
             --gold-primary: #cfb568;
             --gold-light: #fceeb5;
             --gold-dark: #8a7331;
+
+            /* --- NOVA PALETA: DIAMANTE MÍSTICO (Para Títulos e Botões) --- */
+            --diamond-light: #e0f7fa;
+            --diamond-main: #00e5ff;
+            --diamond-dark: #006064;
+            --diamond-glow: rgba(0, 229, 255, 0.6);
             
             --glass-panel: rgba(20, 20, 30, 0.85);
             --glass-border: rgba(207, 181, 104, 0.3);
@@ -27,8 +34,8 @@
             --text-main: #e0e0e0;
             --text-muted: #8b9bb4;
             
-            --danger: #8b0000; /* Sangue escuro */
-            --success: #2e7d32; /* Esmeralda */
+            --danger: #ff4444;
+            --success: #00c851;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -38,20 +45,22 @@
             margin: 0; padding: 0;
             font-family: 'Lato', sans-serif;
             background: var(--bg-deep);
-            background-image: var(--bg-gradient);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow-x: hidden;
+            
+            background: url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
         }
 
-        /* Background FX opcional (névoa) */
-        body::before {
+        body::after {
             content: ''; position: fixed; inset: 0;
-            background: url("{{ asset('img/fog-texture.png') }}"); /* Opcional */
-            opacity: 0.1; pointer-events: none;
+            background: rgba(0,0,0,0.6);
+            z-index: 0;
         }
 
         /* --- Preloader Místico --- */
@@ -65,14 +74,14 @@
         
         .rune-spinner {
             width: 60px; height: 60px;
-            border: 2px solid var(--gold-dark);
-            border-top-color: var(--gold-light);
+            border: 2px solid var(--diamond-dark);
+            border-top-color: var(--diamond-main);
             border-radius: 50%;
             animation: spin 1.5s linear infinite;
-            box-shadow: 0 0 15px var(--gold-dark);
+            box-shadow: 0 0 15px var(--diamond-main);
         }
         .preloader p {
-            margin-top: 20px; font-family: 'Cinzel', serif; letter-spacing: 3px; color: var(--gold-primary);
+            margin-top: 20px; font-family: 'Cinzel', serif; letter-spacing: 3px; color: var(--diamond-main);
             animation: pulse 2s infinite;
         }
 
@@ -87,22 +96,58 @@
             display: flex; flex-direction: column; align-items: center;
         }
 
+        /* --- TÍTULO RPG REFINADO --- */
+        .title-container {
+            position: relative;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+
         h1 {
             font-family: 'Cinzel', serif;
             font-weight: 900;
-            font-size: clamp(2.5rem, 8vw, 4.5rem);
-            text-align: center;
-            margin: 0 0 50px;
-            background: linear-gradient(to bottom, var(--gold-light), var(--gold-primary), var(--gold-dark));
+            font-size: clamp(3rem, 8vw, 5rem); /* Maior */
+            margin: 0;
+            
+            /* Efeito Metálico */
+            background: linear-gradient(to bottom, #ffffff 0%, var(--diamond-light) 40%, var(--diamond-main) 50%, var(--diamond-dark) 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            text-shadow: 0 10px 20px rgba(0,0,0,0.8);
-            letter-spacing: 2px;
+            
+            /* Sombra forte para destacar do fundo */
+            filter: drop-shadow(0 0 5px rgba(0,229,255,0.5)) drop-shadow(0 5px 10px rgba(0,0,0,1));
+            letter-spacing: 4px;
             text-transform: uppercase;
+            position: relative;
+            display: inline-block;
         }
 
-        /* --- Botões Principais --- */
+        /* Adornos Laterais do Título */
+        h1::before, h1::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 60px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--diamond-main));
+            opacity: 0.7;
+        }
+        h1::before { right: 100%; margin-right: 20px; transform: scaleX(-1); }
+        h1::after { left: 100%; margin-left: 20px; background: linear-gradient(90deg, var(--diamond-main), transparent); }
+
+        /* Subtítulo decorativo */
+        .title-decoration {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--diamond-main);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-top: 5px;
+            text-shadow: 0 0 10px var(--diamond-glow);
+        }
+
+        /* --- BOTÕES RPGZADOS (Estilo Tech/Magic) --- */
         .btn-group {
             display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;
             margin-bottom: 40px;
@@ -110,42 +155,62 @@
 
         .royal-btn {
             position: relative;
-            background: linear-gradient(180deg, rgba(30,30,40,1) 0%, rgba(10,10,15,1) 100%);
-            border: 1px solid var(--gold-dark);
-            color: var(--gold-primary);
-            padding: 18px 40px;
+            padding: 18px 45px;
             font-family: 'Cinzel', serif;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 2px;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            color: var(--diamond-main);
             text-decoration: none;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            cursor: pointer;
+            background: rgba(0, 20, 30, 0.6);
+            border: none;
+            transition: all 0.3s ease;
+            
+            /* Cortar os cantos (Chamfered Edges) */
+            clip-path: polygon(
+                15px 0, 100% 0, 
+                100% calc(100% - 15px), calc(100% - 15px) 100%, 
+                0 100%, 0 15px
+            );
         }
 
+        /* Borda simulada e Brilho (Pseudo-elementos para contornar o clip-path) */
         .royal-btn::before {
-            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(252, 238, 181, 0.1), transparent);
-            transition: 0.5s;
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(45deg, var(--diamond-dark), transparent, var(--diamond-dark));
+            z-index: -1;
+            transition: 0.4s;
+            opacity: 0.5;
+        }
+        
+        /* Linhas de Borda manuais para o efeito cortado */
+        .royal-btn::after {
+            content: ''; position: absolute; inset: 0;
+            box-shadow: inset 0 0 0 2px var(--diamond-dark), inset 0 0 20px rgba(0,229,255,0.1);
+            pointer-events: none;
+            z-index: 1;
+            /* Simular borda no clip-path é difícil, então usamos inset shadow forte */
         }
 
         .royal-btn:hover {
-            border-color: var(--gold-light);
-            color: var(--gold-light);
-            box-shadow: 0 0 20px rgba(207, 181, 104, 0.2);
-            transform: translateY(-2px);
+            color: #fff;
+            text-shadow: 0 0 10px var(--diamond-main);
+            transform: translateY(-3px);
+            background: rgba(0, 229, 255, 0.15);
         }
-        
-        .royal-btn:hover::before { left: 100%; }
-        
+
+        .royal-btn:hover::after {
+            box-shadow: inset 0 0 0 2px var(--diamond-main), inset 0 0 30px var(--diamond-glow);
+        }
+
         .royal-btn.active {
-            background: var(--gold-dark);
-            color: #000;
-            border-color: var(--gold-light);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            background: rgba(0, 96, 100, 0.8);
+            color: #fff;
+        }
+        .royal-btn.active::after {
+            box-shadow: inset 0 0 0 2px var(--gold-primary); /* Dourado quando ativo para contraste */
         }
 
         /* --- Lista de Personagens (O Pergaminho) --- */
@@ -166,7 +231,6 @@
             overflow-y: auto;
         }
         
-        /* Custom Scrollbar */
         .hero-scroll-container::-webkit-scrollbar { width: 8px; }
         .hero-scroll-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
         .hero-scroll-container::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 4px; }
@@ -192,14 +256,14 @@
             border-bottom: 1px solid rgba(255,255,255,0.1);
             padding: 20px;
             transition: all 0.3s ease;
-            opacity: 0; transform: translateY(20px); /* Estado inicial para animação */
+            opacity: 0; transform: translateY(20px);
         }
 
         .hero-card.is-in-view { opacity: 1; transform: translateY(0); }
         .hero-card:hover {
-            background: linear-gradient(90deg, rgba(207, 181, 104, 0.05) 0%, transparent 100%);
-            border-left: 3px solid var(--gold-primary);
-            padding-left: 25px; /* Slight movement right */
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0.05) 0%, transparent 100%);
+            border-left: 3px solid var(--diamond-main);
+            padding-left: 25px;
         }
 
         .hero-avatar-frame {
@@ -238,11 +302,22 @@
         }
 
         .action-link:hover { color: var(--text-main); }
-        .action-link.play { color: var(--gold-primary); font-weight: bold; border: 1px solid var(--gold-dark); border-radius: 4px; }
-        .action-link.play:hover { background: var(--gold-primary); color: #000; }
-        .action-link.delete:hover { color: var(--danger); }
+        
+        .action-link.play { 
+            color: var(--diamond-main); 
+            font-weight: bold; 
+            border: 1px solid var(--diamond-dark); 
+            border-radius: 4px; 
+        }
+        .action-link.play:hover { 
+            background: var(--diamond-main); 
+            color: #000; 
+            box-shadow: 0 0 10px var(--diamond-glow);
+        }
+        
+        .action-link.delete:hover { color: var(--danger); text-shadow: 0 0 8px rgba(255,0,0,0.5); }
 
-        /* --- Modais Épicos --- */
+        /* --- Modais --- */
         .modal-backdrop {
             position: fixed; inset: 0; z-index: 1000;
             background: rgba(0, 0, 0, 0.9);
@@ -254,23 +329,22 @@
 
         .modal-content {
             background: #121212;
-            border: 1px solid var(--gold-dark);
+            border: 1px solid var(--diamond-dark);
             padding: 40px; width: 90%; max-width: 500px;
             text-align: center;
-            box-shadow: 0 0 40px rgba(207, 181, 104, 0.15);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.1);
             transform: scale(0.95); transition: 0.3s;
             position: relative;
         }
-        /* Detalhes decorativos nos cantos */
         .modal-content::after {
             content: ''; position: absolute; inset: 5px; 
-            border: 1px solid rgba(207, 181, 104, 0.2); pointer-events: none;
+            border: 1px solid rgba(0, 229, 255, 0.1); pointer-events: none;
         }
 
         .modal-backdrop.visible .modal-content { transform: scale(1); }
 
         .modal-title {
-            font-family: 'Cinzel', serif; color: var(--gold-primary); margin-bottom: 20px; font-size: 1.5rem;
+            font-family: 'Cinzel', serif; color: var(--diamond-main); margin-bottom: 20px; font-size: 1.5rem;
         }
 
         .modal-input {
@@ -278,7 +352,7 @@
             color: white; padding: 15px; font-family: 'Lato', sans-serif; font-size: 1rem;
             margin-bottom: 25px; text-align: center;
         }
-        .modal-input:focus { outline: none; border-color: var(--gold-dark); }
+        .modal-input:focus { outline: none; border-color: var(--diamond-main); box-shadow: 0 0 10px rgba(0,229,255,0.2); }
 
         .modal-footer { display: flex; justify-content: center; gap: 15px; }
 
@@ -287,16 +361,19 @@
             background: transparent; border: 1px solid #333; color: #888; transition: 0.2s;
         }
         .modal-btn:hover { border-color: #fff; color: #fff; }
-        .modal-btn.confirm { border-color: var(--gold-dark); color: var(--gold-primary); }
-        .modal-btn.confirm:hover { background: var(--gold-dark); color: #000; }
-        .modal-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+        
+        .modal-btn.confirm { border-color: var(--diamond-dark); color: var(--diamond-main); }
+        .modal-btn.confirm:hover { background: var(--diamond-main); color: #000; box-shadow: 0 0 15px var(--diamond-glow); }
+        
+        .modal-btn.danger:hover { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 15px rgba(255,0,0,0.4); }
 
         .status-msg { margin-top: 15px; font-size: 0.8rem; height: 20px; }
-        .status-msg.success { color: var(--success); }
+        .status-msg.success { color: var(--diamond-main); }
         .status-msg.error { color: var(--danger); }
 
         @media (max-width: 600px) {
             h1 { font-size: 2.5rem; }
+            h1::before, h1::after { display: none; } /* Esconde adornos no mobile */
             .hero-card { grid-template-columns: 60px 1fr; grid-template-rows: auto auto; }
             .hero-actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; margin-top: 10px; }
         }
@@ -310,7 +387,10 @@
     </div>
 
     <main class="kingdom-interface">
-        <h1>Hero Kingdom</h1>
+        <div class="title-container">
+            <h1>Hero Kingdom</h1>
+            <div class="title-decoration">◈ A Lenda Eterna ◈</div>
+        </div>
 
         <div class="btn-group">
             <a href="{{ route('character.create') }}" class="royal-btn">Novo Herói</a>
@@ -350,6 +430,7 @@
         </section>
     </main>
 
+    <!-- Modais (Edit e Delete) permanecem iguais -->
     <div class="modal-backdrop" id="editModal">
         <div class="modal-content">
             <h3 class="modal-title">Batizar Herói</h3>

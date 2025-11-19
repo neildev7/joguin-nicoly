@@ -9,44 +9,61 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@300;400;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-void: #050505;
-            --gold-primary: #c5a059;
-            --gold-dim: #7a602d;
-            --danger: #b91c1c;
-            --danger-glow: #ff4d4d;
-            --mana: #2563eb;
-            --mana-glow: #60a5fa;
+            /* --- Estilo Dark Fantasy Moderno --- */
+            --bg-deep: #050505;
+            --glass-panel: rgba(10, 12, 16, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
             
-            --glass: rgba(20, 20, 25, 0.9);
-            --glass-border: rgba(197, 160, 89, 0.3);
+            --gold-primary: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            
+            --danger: #e74c3c;
+            --danger-dark: #c0392b;
+            --danger-glow: rgba(231, 76, 60, 0.5);
+            
+            --mana: #3498db;
+            --mana-dark: #2980b9;
+            
+            --text-main: #ecf0f1;
+            --text-muted: #bdc3c7;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Lato', sans-serif;
-            background-color: var(--bg-void);
-            background-image: radial-gradient(circle at center, #1a1b26 0%, #000000 100%);
+            background-color: var(--bg-deep);
+            background: url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
+            background-size: cover;
             height: 100vh;
             overflow: hidden;
-            color: #fff;
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
+            user-select: none; /* Evita seleção de texto durante cliques rápidos */
         }
 
-        /* --- Efeitos de Fundo --- */
-        .atmosphere {
-            position: absolute; inset: 0; z-index: -1;
-            background: url("{{ asset('img/dungeon-bg.jpg') }}") no-repeat center center/cover; /* Imagem de fundo opcional */
-            opacity: 0.4;
-            filter: blur(4px);
+        body::after {
+            content: ''; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6); z-index: -1;
         }
 
-        /* --- Palco da Batalha (Inimigo) --- */
+        /* --- Indicador de Onda --- */
+        .wave-indicator {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--glass-panel); border: 1px solid var(--gold-primary);
+            padding: 10px 30px; border-radius: 30px;
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 1.2rem;
+            color: var(--gold-primary); box-shadow: 0 0 20px var(--gold-glow);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* --- Palco da Batalha --- */
         .battle-stage {
             flex: 1;
             display: flex;
@@ -59,487 +76,506 @@
         .enemy-container {
             position: relative;
             text-align: center;
-            transition: transform 0.1s;
+            transition: transform 0.2s ease, opacity 0.3s ease;
         }
 
         .enemy-sprite {
-            width: 280px; height: 280px;
+            width: 300px; height: 300px;
             object-fit: contain;
-            filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
-            animation: breathe 4s ease-in-out infinite;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.8));
+            animation: hoverEnemy 3s ease-in-out infinite;
             transition: filter 0.2s;
         }
-        
+        /* Classe para piscar vermelho ao levar dano */
+        .hit-flash .enemy-sprite {
+            filter: brightness(10) sepia(1) hue-rotate(-50deg) saturate(5);
+        }
+
+        @keyframes hoverEnemy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .enemy-info {
+            position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+            width: 350px; text-align: center;
+        }
+
         .enemy-name {
-            font-family: 'Cinzel', serif;
-            font-size: 1.5rem; color: #ff6b6b;
-            text-shadow: 0 2px 10px #000;
-            margin-bottom: 10px; letter-spacing: 2px;
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 1.5rem; color: var(--danger);
+            text-shadow: 0 0 10px rgba(0,0,0,1); letter-spacing: 2px; margin-bottom: 8px;
         }
 
-        /* Barras de Vida do Inimigo (Flutuante) */
-        .enemy-bars {
-            width: 300px; margin: 0 auto 20px;
-            background: rgba(0,0,0,0.8); padding: 5px;
-            border: 1px solid #333;
+        .bar-track-enemy {
+            height: 12px; background: rgba(0,0,0,0.8); border-radius: 6px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .bar-fill-enemy {
+            height: 100%; background: linear-gradient(90deg, var(--danger-dark), var(--danger));
+            width: 100%; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--danger);
         }
 
-        /* --- HUD do Jogador (Inferior) --- */
+        /* --- HUD do Jogador --- */
         .player-hud {
             height: 280px;
-            background: var(--glass);
-            border-top: 2px solid var(--gold-dim);
+            background: var(--glass-panel);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
             display: grid;
             grid-template-columns: 250px 1fr 300px;
             padding: 20px 40px;
-            gap: 30px;
+            gap: 40px;
             box-shadow: 0 -10px 50px rgba(0,0,0,0.8);
-            position: relative;
-            z-index: 10;
+            position: relative; z-index: 10;
         }
 
-        /* Coluna 1: Avatar e Info */
-        .char-portrait {
-            width: 100%; height: 100%;
-            display: flex; flex-direction: column; align-items: center;
-            border-right: 1px solid rgba(255,255,255,0.05);
-            padding-right: 20px;
+        .char-panel {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-right: 1px solid var(--glass-border); padding-right: 20px;
         }
-        .avatar-frame {
+        .char-avatar-frame {
             width: 100px; height: 100px;
             border-radius: 50%;
-            border: 2px solid var(--gold-primary);
-            overflow: hidden; margin-bottom: 15px;
-            box-shadow: 0 0 20px rgba(197, 160, 89, 0.2);
+            border: 3px solid var(--gold-primary);
+            overflow: hidden; margin-bottom: 10px;
+            box-shadow: 0 0 15px var(--gold-glow);
         }
-        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
-        .char-name { font-family: 'Cinzel', serif; font-weight: bold; font-size: 1.1rem; color: var(--gold-primary); }
-        .char-lvl { color: #888; font-size: 0.8rem; margin-top: 5px; }
+        .char-avatar { width: 100%; height: 100%; object-fit: cover; }
+        .char-name { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold-primary); }
 
-        /* Coluna 2: Ações e Barras */
-        .combat-controls {
-            display: flex; flex-direction: column; justify-content: space-between;
-        }
+        .combat-center { display: flex; flex-direction: column; justify-content: space-between; }
 
-        /* Barras Complexas (HP/MP/XP) */
-        .bar-container { margin-bottom: 12px; position: relative; }
-        .bar-label { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px; color: #aaa; font-weight: bold; }
-        .bar-track {
-            height: 10px; background: #111; border: 1px solid #333;
+        .stat-row { margin-bottom: 15px; }
+        .stat-header { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-track { height: 8px; background: rgba(0,0,0,0.6); border-radius: 4px; overflow: hidden; }
+        .stat-fill { height: 100%; width: 100%; transition: width 0.4s; }
+        .hp-fill { background: linear-gradient(90deg, #c0392b, #e74c3c); }
+        .mp-fill { background: linear-gradient(90deg, #2980b9, #3498db); }
+
+        .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .skill-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 15px;
+            font-family: 'Cinzel', serif; font-weight: bold;
+            cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
             position: relative; overflow: hidden;
         }
-        /* Ghost Bar effect (Dano atrasado) */
-        .bar-fill-ghost {
-            position: absolute; top: 0; left: 0; height: 100%; background: #fff;
-            width: 100%; transition: width 1s ease 0.5s; opacity: 0.5;
-        }
-        .bar-fill {
-            position: absolute; top: 0; left: 0; height: 100%; width: 100%;
-            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2;
-        }
-        .hp-fill { background: linear-gradient(90deg, #7f1d1d, var(--danger)); box-shadow: 0 0 10px var(--danger-glow); }
-        .mp-fill { background: linear-gradient(90deg, #1e3a8a, var(--mana)); box-shadow: 0 0 10px var(--mana-glow); }
-        .xp-fill { background: var(--gold-dim); height: 4px; margin-top: 5px; }
-
-        /* Grid de Habilidades */
-        .skills-grid {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
-            margin-top: 15px;
-        }
-        .skill-btn {
-            background: linear-gradient(180deg, #2a2a35 0%, #1a1a20 100%);
-            border: 1px solid #444;
-            color: #ddd;
-            padding: 15px;
-            font-family: 'Cinzel', serif;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
-            overflow: hidden;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
         .skill-btn:hover:not(:disabled) {
-            border-color: var(--gold-primary);
-            color: var(--gold-primary);
-            box-shadow: 0 0 15px rgba(197, 160, 89, 0.15);
-            transform: translateY(-2px);
+            background: var(--gold-primary); color: #000; border-color: var(--gold-primary);
+            transform: translateY(-2px); box-shadow: 0 5px 15px var(--gold-glow);
         }
-        .skill-btn:active:not(:disabled) { transform: translateY(1px); }
         .skill-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
         
-        .cost-badge {
-            position: absolute; top: 2px; right: 4px;
-            font-size: 0.65rem; color: var(--mana-glow); font-family: 'Lato', sans-serif;
-        }
+        /* Estado de Cooldown/Travado visual */
+        .skill-btn.locked { opacity: 0.6; cursor: wait; }
 
-        /* Coluna 3: Log de Combate */
-        .battle-log-container {
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
+        .skill-cost { font-size: 0.7rem; opacity: 0.7; font-family: 'Lato', sans-serif; }
+
+        .log-panel {
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
             padding: 15px;
             overflow-y: auto;
             font-size: 0.85rem;
-            font-family: 'Lato', sans-serif;
+            font-family: monospace;
             display: flex; flex-direction: column; justify-content: flex-end;
+            border: 1px solid rgba(255,255,255,0.05);
         }
-        .log-entry { margin-bottom: 8px; opacity: 0; animation: slideIn 0.3s forwards; border-left: 2px solid transparent; padding-left: 8px; }
-        .log-player { border-color: var(--gold-primary); color: #e0e0e0; }
-        .log-enemy { border-color: var(--danger); color: #ffaaaa; }
-        .log-system { border-color: #fff; color: #aaa; font-style: italic; }
-        .log-highlight { color: var(--gold-primary); font-weight: bold; }
+        .log-entry { margin-bottom: 6px; opacity: 0; animation: slideIn 0.3s forwards; }
+        .log-p { color: #a8e6cf; }
+        .log-e { color: #ff8b94; }
+        .log-s { color: #ffd3b6; font-style: italic; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: translateX(0); } }
 
-        /* --- FX & Animations --- */
-        @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-        @keyframes slideIn { from { transform: translateX(-10px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        /* Efeitos de Dano */
+        .dmg-float {
+            position: absolute; pointer-events: none;
+            font-family: 'Cinzel', serif; font-weight: 900; font-size: 3rem;
+            animation: floatUp 0.8s ease-out forwards; z-index: 100;
+            text-shadow: 0 0 5px #000;
+            white-space: nowrap;
+        }
+        .dmg-player { color: #fff; }
+        .dmg-enemy { color: var(--danger); font-size: 4rem; }
+        .dmg-crit { color: var(--gold-primary); font-size: 5rem; text-shadow: 0 0 20px var(--gold-primary); }
         
-        .hit-flash { animation: flashWhite 0.15s; }
-        @keyframes flashWhite { 0% { filter: brightness(10) sepia(1) hue-rotate(-50deg) saturate(5); } 100% { filter: none; } }
+        @keyframes floatUp { 
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 
+            20% { transform: translate(-50%, -40px) scale(1.2); opacity: 1; } 
+            100% { transform: translate(-50%, -100px) scale(1); opacity: 0; } 
+        }
 
-        .shake-screen { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
         @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
 
-        .dmg-number {
-            position: absolute;
-            font-family: 'Cinzel', serif; font-weight: 900;
-            font-size: 2.5rem;
-            pointer-events: none;
-            z-index: 100;
-            text-shadow: 0 0 5px #000;
-            animation: floatUp 0.8s ease-out forwards;
-        }
-        .dmg-crit { color: #ffeb3b; font-size: 3.5rem; text-shadow: 0 0 15px rgba(255, 215, 0, 0.8); }
-        .dmg-normal { color: #fff; }
-        .dmg-heal { color: #4ade80; }
-        
-        @keyframes floatUp { 0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, -20px) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -80px) scale(1); opacity: 0; } }
-
-        /* Modal */
+        /* --- Modais --- */
         .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 999;
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 100;
             display: flex; justify-content: center; align-items: center;
             opacity: 0; pointer-events: none; transition: 0.5s;
         }
         .modal-overlay.active { opacity: 1; pointer-events: all; }
-        .modal-content { text-align: center; }
-        .victory-title { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--gold-primary); margin-bottom: 20px; letter-spacing: 10px; text-transform: uppercase; animation: scaleIn 0.5s; }
-        @keyframes scaleIn { from { transform: scale(2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .victory-box { text-align: center; transform: scale(0.8); transition: 0.5s; }
+        .modal-overlay.active .victory-box { transform: scale(1); }
+        
+        .victory-title { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--gold-primary); text-shadow: 0 0 30px var(--gold-primary); margin-bottom: 20px; }
+        .death-title { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--danger); text-shadow: 0 0 30px var(--danger-dark); margin-bottom: 20px; }
+        
+        .modal-btn {
+            background: transparent; border: 2px solid; 
+            padding: 15px 40px; font-size: 1.2rem; font-family: 'Cinzel', serif; font-weight: bold;
+            cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-block;
+            margin-top: 20px;
+        }
+        .btn-win { color: var(--gold-primary); border-color: var(--gold-primary); }
+        .btn-win:hover { background: var(--gold-primary); color: #000; box-shadow: 0 0 30px var(--gold-glow); }
+        
+        .btn-die { color: var(--danger); border-color: var(--danger); }
+        .btn-die:hover { background: var(--danger); color: #fff; box-shadow: 0 0 30px var(--danger-glow); }
 
         @media (max-width: 900px) {
-            .player-hud { grid-template-columns: 1fr; height: auto; padding: 10px; gap: 15px; }
-            .char-portrait, .battle-log-container { display: none; } /* Simplificar mobile */
-            .battle-stage { height: 50vh; }
+            .player-hud { grid-template-columns: 1fr; height: auto; padding: 15px; gap: 15px; }
+            .char-panel, .log-panel { display: none; }
             .enemy-sprite { width: 200px; height: 200px; }
+            .enemy-info { top: -60px; width: 280px; }
+            .battle-stage { align-items: flex-end; padding-bottom: 20px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="atmosphere"></div>
+    <div class="wave-indicator" id="waveIndicator">Onda 1 / 3</div>
 
-    <section class="battle-stage" id="battleStage">
+    <section class="battle-stage">
         <div class="enemy-container" id="enemyContainer">
-            <div class="enemy-bars">
-                <h2 class="enemy-name" id="enemyName">???</h2>
-                <div class="bar-track">
-                    <div class="bar-fill-ghost" id="enemyHpGhost"></div>
-                    <div class="bar-fill hp-fill" id="enemyHpFill"></div>
+            <div class="enemy-info">
+                <div class="enemy-name" id="enemyName">...</div>
+                <div class="bar-track-enemy">
+                    <div class="bar-fill-enemy" id="enemyHpFill"></div>
                 </div>
             </div>
-            <img src="" class="enemy-sprite" id="enemySprite" alt="Inimigo">
+            <img src="" class="enemy-sprite" id="enemySprite">
         </div>
     </section>
 
     <section class="player-hud">
-        
-        <div class="char-portrait">
-            <div class="avatar-frame">
-                <img src="{{ asset($character->avatar) }}" alt="Hero">
+        <div class="char-panel">
+            <div class="char-avatar-frame">
+                <img src="{{ asset($character->avatar) }}" class="char-avatar">
             </div>
             <div class="char-name">{{ $character->name }}</div>
-            <div class="char-lvl">Nível <span id="lvlDisplay">{{ $character->level }}</span></div>
-            <div style="margin-top: 10px; color: #ffd700;">💰 <span id="goldDisplay">{{ $character->gold ?? 0 }}</span></div>
+            <div style="font-size: 0.8rem; color: #888; margin-top: 5px;">Nível {{ $character->level }}</div>
         </div>
 
-        <div class="combat-controls">
-            
-            <div class="stats-panel">
-                <div class="bar-container">
-                    <div class="bar-label"><span>VITALIDADE</span> <span id="hpText">--/--</span></div>
-                    <div class="bar-track">
-                        <div class="bar-fill-ghost" id="hpGhost"></div>
-                        <div class="bar-fill hp-fill" id="hpFill"></div>
-                    </div>
+        <div class="combat-center">
+            <div>
+                <div class="stat-row">
+                    <div class="stat-header"><span>Vitalidade</span> <span id="hpText">--</span></div>
+                    <div class="stat-track"><div class="stat-fill hp-fill" id="hpFill"></div></div>
                 </div>
-                <div class="bar-container">
-                    <div class="bar-label"><span>MANA</span> <span id="mpText">--/--</span></div>
-                    <div class="bar-track">
-                        <div class="bar-fill mp-fill" id="mpFill"></div>
-                    </div>
-                </div>
-                <div class="bar-track xp-fill">
-                    <div class="bar-fill" style="background: #fff; opacity: 0.5;" id="xpFill"></div>
+                <div class="stat-row">
+                    <div class="stat-header"><span>Mana</span> <span id="mpText">--</span></div>
+                    <div class="stat-track"><div class="stat-fill mp-fill" id="mpFill"></div></div>
                 </div>
             </div>
-
-            <div class="skills-grid" id="skillsGrid">
-                </div>
+            <div class="skills-grid" id="skillsGrid"></div>
         </div>
 
-        <div class="battle-log-container" id="battleLog">
-            <div class="log-entry log-system">A batalha começou...</div>
+        <div class="log-panel" id="battleLog">
+            <div class="log-entry log-s">A arena aguarda o sangue...</div>
         </div>
     </section>
 
+    <!-- Modal Vitória -->
     <div class="modal-overlay" id="endModal">
-        <div class="modal-content">
-            <h1 class="victory-title">VITÓRIA</h1>
-            <p style="color: #aaa; margin-bottom: 30px;">As sombras recuam perante sua força.</p>
-            <p style="color: var(--gold-primary); font-size: 1.2rem; margin-bottom: 10px;" id="lootText"></p>
-            <button class="skill-btn" onclick="window.location.reload()">Continuar Jornada</button>
+        <div class="victory-box">
+            <div class="victory-title">VITÓRIA</div>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">O sangue dos seus inimigos mancha o chão.</p>
+            <!-- Botão corrigido para levar ao Shop -->
+            <a href="{{ route('character.shop', $character->id) }}" class="modal-btn btn-win">Ir para o Mercado</a>
+        </div>
+    </div>
+
+    <!-- Modal Derrota -->
+    <div class="modal-overlay" id="deathModal">
+        <div class="victory-box">
+            <div class="death-title">VOCÊ MORREU</div>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">Sua lenda termina aqui... por enquanto.</p>
+            <button onclick="window.location.reload()" class="modal-btn btn-die">Tentar Novamente</button>
         </div>
     </div>
 
     <script>
-        // Dados do Backend
-        const HERO_DATA = {
-            id: {{ $character->id }},
-            name: "{{ $character->name }}",
-            level: {{ $character->level }},
+        // --- Configuração Inicial ---
+        const HERO = {
             hp: {{ $character->hp }},
-            maxHp: {{ $character->hp }}, // Assumindo full hp no inicio, ou ajuste conforme necessário
+            maxHp: {{ $character->hp }},
             mp: {{ $character->mp }},
             maxMp: {{ $character->mp }},
-            xp: {{ $character->exp ?? 0 }},
-            nextXp: {{ 100 * $character->level }}, // Exemplo de calculo
-            stats: {
-                atk: {{ $character->attack }},
-                def: {{ $character->defense }},
-                spd: {{ $character->speed }},
-                matk: {{ $character->special_attack }}
-            },
-            gold: {{ $character->gold ?? 0 }},
+            atk: {{ $character->attack }},
+            def: {{ $character->defense }},
             potions: {{ $character->potions ?? 3 }}
         };
 
-        // Inimigos
-        const BESTIARY = [
-            { name: "Espectro do Vazio", hp: 80, atk: 12, xp: 40, gold: 25, img: "{{ asset('img/ghost.png') }}" }, // Placeholder
-            { name: "Cavaleiro Caído", hp: 150, atk: 18, xp: 100, gold: 60, img: "{{ asset('img/knight.png') }}" },
-            { name: "Malphas, o Antigo", hp: 300, atk: 25, xp: 500, gold: 200, img: "{{ asset('img/demon.png') }}" }
+        // --- Lista de Inimigos (Ondas) ---
+        const WAVES = [
+            { name: "Lobo Faminto", hp: 100, maxHp: 100, atk: 12, img: "{{ asset('img/wolf.png') }}" },
+            { name: "Draugr Putrefato", hp: 180, maxHp: 180, atk: 18, img: "{{ asset('img/draugr.png') }}" },
+            { name: "Troll da Caverna", hp: 350, maxHp: 350, atk: 30, img: "{{ asset('img/troll.png') }}" }
         ];
 
-        class BattleSystem {
+        class BattleEngine {
             constructor() {
-                this.hero = { ...HERO_DATA, maxHp: HERO_DATA.hp, maxMp: HERO_DATA.mp }; // Reset HP for demo purpose or use actual logic
+                this.currentWave = 0;
                 this.enemy = null;
-                this.turn = 'PLAYER';
+                this.turnLocked = false; // Trava para impedir cliques múltiplos
+                
                 this.ui = {
+                    enemyName: document.getElementById('enemyName'),
+                    enemySprite: document.getElementById('enemySprite'),
+                    enemyFill: document.getElementById('enemyHpFill'),
                     hpFill: document.getElementById('hpFill'),
-                    hpGhost: document.getElementById('hpGhost'),
                     hpText: document.getElementById('hpText'),
                     mpFill: document.getElementById('mpFill'),
                     mpText: document.getElementById('mpText'),
-                    xpFill: document.getElementById('xpFill'),
-                    enemyHpFill: document.getElementById('enemyHpFill'),
-                    enemyHpGhost: document.getElementById('enemyHpGhost'),
-                    enemyName: document.getElementById('enemyName'),
-                    enemySprite: document.getElementById('enemySprite'),
+                    waveInd: document.getElementById('waveIndicator'),
                     skills: document.getElementById('skillsGrid'),
                     log: document.getElementById('battleLog'),
-                    stage: document.getElementById('battleStage'),
                     container: document.getElementById('enemyContainer')
                 };
-                
-                this.init();
-            }
 
-            init() {
-                // Carregar Inimigo Aleatório (Simples) ou Progressivo
-                const enemyIndex = Math.floor(Math.random() * BESTIARY.length); 
-                this.spawnEnemy(BESTIARY[enemyIndex]);
-                this.updateBars();
+                this.startWave();
+                this.updateHeroUI();
                 this.renderSkills();
-                this.log("Uma presença maligna surge...", "system");
             }
 
-            spawnEnemy(template) {
-                this.enemy = { ...template, maxHp: template.hp };
+            startWave() {
+                if (this.currentWave >= WAVES.length) {
+                    this.victory();
+                    return;
+                }
+
+                // Spawn Enemy
+                const template = WAVES[this.currentWave];
+                this.enemy = { ...template }; // Clone para não alterar o original
+                
+                // UI Updates
+                this.ui.waveInd.textContent = `Onda ${this.currentWave + 1} / ${WAVES.length}`;
                 this.ui.enemyName.textContent = this.enemy.name;
-                this.ui.enemySprite.src = template.img || 'https://via.placeholder.com/300x300.png?text=Monster'; // Fallback
-                // Reset enemy bars
-                this.ui.enemyHpFill.style.width = '100%';
-                this.ui.enemyHpGhost.style.width = '100%';
+                this.ui.enemySprite.src = this.enemy.img;
+                
+                // Fallback imagem
+                this.ui.enemySprite.onerror = () => this.ui.enemySprite.src = 'https://via.placeholder.com/300?text=Monstro';
+
+                this.updateEnemyUI();
+                this.log(`Um <strong>${this.enemy.name}</strong> avança!`, 's');
+                
+                // Animação de entrada
+                this.ui.container.style.opacity = 0;
+                this.ui.container.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    this.ui.container.style.opacity = 1;
+                    this.ui.container.style.transform = 'scale(1)';
+                }, 100);
             }
 
             renderSkills() {
                 const skills = [
-                    { id: 'atk', name: 'Ataque Básico', cost: 0, dmg: 1 },
-                    { id: 'heavy', name: 'Golpe Pesado', cost: 10, dmg: 1.5 },
-                    { id: 'magic', name: 'Chama Sombria', cost: 20, dmg: 2.2 },
-                    { id: 'heal', name: `Poção (${this.hero.potions})`, cost: 0, type: 'heal' }
+                    { id: 'hit', name: 'Ataque', cost: 0, mult: 1 },
+                    { id: 'bash', name: 'Golpe Pesado', cost: 10, mult: 1.5 },
+                    { id: 'ult', name: 'Executar', cost: 25, mult: 2.5 },
+                    { id: 'heal', name: `Poção (${HERO.potions})`, cost: 0, type: 'heal' }
                 ];
 
                 this.ui.skills.innerHTML = '';
-                skills.forEach(skill => {
-                    const btn = document.createElement('button');
+                skills.forEach(s => {
+                    const btn = document.createElement('button'); // Mudei para button para melhor acessibilidade
                     btn.className = 'skill-btn';
-                    btn.innerHTML = `${skill.name} ${skill.cost > 0 ? `<span class="cost-badge">${skill.cost} MP</span>` : ''}`;
-                    btn.onclick = () => this.playerAction(skill);
                     
-                    // Validação MP/Potions
-                    if(skill.type === 'heal' && this.hero.potions <= 0) btn.disabled = true;
-                    if(skill.cost > this.hero.mp) btn.disabled = true;
+                    // Estado bloqueado (turno do inimigo)
+                    if(this.turnLocked) btn.classList.add('locked');
+
+                    // Desabilita lógica (sem MP/Poções)
+                    if ((s.cost > HERO.mp) || (s.type === 'heal' && HERO.potions <= 0)) {
+                        btn.disabled = true;
+                    }
+                    
+                    btn.innerHTML = `<span>${s.name}</span> <span class="skill-cost">${s.cost > 0 ? s.cost + ' MP' : ''}</span>`;
+                    
+                    btn.onclick = () => {
+                        if(!this.turnLocked && !btn.disabled) this.playerTurn(s);
+                    };
                     
                     this.ui.skills.appendChild(btn);
                 });
             }
 
-            async playerAction(skill) {
-                if(this.turn !== 'PLAYER') return;
-                this.turn = 'BUSY';
+            async playerTurn(skill) {
+                // Proteção extra contra clique duplo
+                if (this.turnLocked) return;
+                this.turnLocked = true;
+                this.renderSkills(); // Atualiza visual dos botões para "travado"
 
-                // Custo
-                if(skill.cost > 0) {
-                    this.hero.mp -= skill.cost;
-                    this.updateBars();
-                }
-
-                // Lógica
-                if(skill.type === 'heal') {
-                    this.hero.potions--;
-                    const healAmount = 50;
-                    this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + healAmount);
-                    this.spawnText(healAmount, this.ui.skills, 'heal'); // Posição relativa
-                    this.log(`Você bebeu uma poção e curou ${healAmount} HP.`, 'player');
-                    this.renderSkills(); // Atualizar contador
+                // Consumo
+                if (skill.cost > 0) HERO.mp -= skill.cost;
+                
+                if (skill.type === 'heal') {
+                    HERO.potions--;
+                    const heal = 50;
+                    HERO.hp = Math.min(HERO.maxHp, HERO.hp + heal);
+                    this.spawnText(heal, 'player', false, true); // Heal text
+                    this.log(`Você usou uma poção.`, 'p');
                 } else {
                     // Dano
-                    const baseDmg = this.hero.stats.atk * skill.dmg;
-                    const isCrit = Math.random() < 0.15;
-                    const finalDmg = Math.floor(baseDmg * (isCrit ? 1.5 : 1));
-                    
-                    this.log(`Você usou <span class="log-highlight">${skill.name}</span>!`, 'player');
-                    
-                    // Animação de impacto
-                    await this.wait(200);
-                    this.dealDamage(this.enemy, finalDmg, isCrit, 'enemy');
-                }
-                
-                this.updateBars();
+                    const base = HERO.atk * skill.mult;
+                    const dmg = Math.floor(base * (Math.random() * 0.4 + 0.8));
+                    const crit = Math.random() < 0.15;
+                    const finalDmg = crit ? Math.floor(dmg * 1.5) : dmg;
 
-                if(this.enemy.hp <= 0) {
-                    this.victory();
+                    this.log(`Você usou ${skill.name}!`, 'p');
+                    
+                    // Impacto Visual
+                    await this.wait(200);
+                    this.enemy.hp = Math.max(0, this.enemy.hp - finalDmg);
+                    this.spawnText(finalDmg, 'enemy', crit);
+                    
+                    // FX de Hit
+                    this.ui.container.classList.add('shake', 'hit-flash');
+                    setTimeout(() => this.ui.container.classList.remove('shake', 'hit-flash'), 400);
+                }
+
+                this.updateHeroUI();
+                this.updateEnemyUI();
+                
+                // Verifica Morte do Inimigo
+                if (this.enemy.hp <= 0) {
+                    this.log(`${this.enemy.name} foi derrotado!`, 's');
+                    await this.wait(1000);
+                    this.currentWave++;
+                    this.turnLocked = false; // Libera para proxima onda
+                    this.startWave();
                 } else {
-                    setTimeout(() => this.enemyTurn(), 1500);
+                    // Turno do Inimigo
+                    setTimeout(() => this.enemyTurn(), 1000);
                 }
             }
 
             async enemyTurn() {
-                this.turn = 'ENEMY';
-                
-                // Simples IA
+                // Se o jogador já morreu (bug prevent), não faz nada
+                if(HERO.hp <= 0) return;
+
                 const dmg = Math.floor(this.enemy.atk * (Math.random() * 0.4 + 0.8));
-                
-                this.ui.container.style.transform = 'scale(1.2)'; // Enemy lunge
+                const actualDmg = Math.max(1, dmg - Math.floor(HERO.def * 0.2));
+
+                // Animação de ataque inimigo
+                this.ui.container.style.transform = 'scale(1.1) translateY(10px)';
                 setTimeout(() => this.ui.container.style.transform = 'scale(1)', 200);
 
-                this.log(`${this.enemy.name} ataca violentamente!`, 'enemy');
                 await this.wait(300);
+                HERO.hp = Math.max(0, HERO.hp - actualDmg);
+                this.spawnText(actualDmg, 'player');
+                this.log(`${this.enemy.name} causou ${actualDmg} de dano!`, 'e');
 
-                this.dealDamage(this.hero, dmg, false, 'hero');
-                this.updateBars();
+                // Screen Shake no jogador
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 400);
 
-                if(this.hero.hp <= 0) {
-                    this.log("Você caiu em batalha...", 'enemy');
-                    // Game over logic here
+                this.updateHeroUI();
+
+                if (HERO.hp <= 0) {
+                    this.log("Você caiu em batalha...", 'e');
+                    await this.wait(1000);
+                    this.defeat();
                 } else {
-                    this.hero.mp = Math.min(this.hero.maxMp, this.hero.mp + 5); // MP Regen
-                    this.turn = 'PLAYER';
-                    this.renderSkills(); // Re-enable buttons
+                    // MP Regen
+                    HERO.mp = Math.min(HERO.maxMp, HERO.mp + 5);
+                    this.updateHeroUI();
+                    this.turnLocked = false; // Devolve o turno
+                    this.renderSkills(); // Destrava botões
                 }
             }
 
-            dealDamage(target, amount, isCrit, type) {
-                target.hp = Math.max(0, target.hp - amount);
-                
-                // FX
-                if(type === 'enemy') {
-                    this.ui.container.classList.add('hit-flash');
-                    document.body.classList.add('shake-screen');
-                    this.spawnText(amount, this.ui.container, isCrit ? 'crit' : 'normal');
-                    setTimeout(() => {
-                        this.ui.container.classList.remove('hit-flash');
-                        document.body.classList.remove('shake-screen');
-                    }, 400);
-                } else {
-                    this.spawnText(amount, this.ui.hpFill, 'normal');
-                    // Screen red flash logic could go here
-                }
-            }
-
-            spawnText(value, element, type) {
+            spawnText(val, target, crit, heal) {
                 const el = document.createElement('div');
-                el.textContent = value;
-                el.className = `dmg-number dmg-${type}`;
+                el.textContent = val;
                 
-                // Randomize position slightly
-                const rect = element.getBoundingClientRect();
-                const randX = (Math.random() - 0.5) * 40;
+                // Classes base
+                let classes = `dmg-float`;
                 
-                el.style.left = (rect.left + rect.width/2 + randX) + 'px';
-                el.style.top = (rect.top) + 'px';
+                // Lógica de cores
+                if (heal) {
+                    el.style.color = '#2ecc71';
+                    el.textContent = "+" + val;
+                } else if (target === 'player') {
+                    classes += ' dmg-player';
+                    el.style.color = '#e74c3c'; // Vermelho player hit
+                } else {
+                    classes += ' dmg-enemy';
+                    if(crit) classes += ' dmg-crit';
+                }
+                
+                el.className = classes;
 
+                // Posicionamento Robusto
+                const elementToTarget = target === 'enemy' ? this.ui.container : this.ui.hpFill;
+                const rect = elementToTarget.getBoundingClientRect();
+                const randX = (Math.random() - 0.5) * 50;
+                
+                // Se o rect estiver zerado (elemento escondido), usa centro da tela como fallback
+                const top = rect.height > 0 ? rect.top : window.innerHeight / 2;
+                const left = rect.width > 0 ? rect.left + rect.width/2 : window.innerWidth / 2;
+
+                el.style.left = (left + randX) + 'px';
+                el.style.top = (top) + 'px';
+                
                 document.body.appendChild(el);
-                setTimeout(() => el.remove(), 1000);
+                setTimeout(() => el.remove(), 800);
             }
 
-            updateBars() {
-                // Player
-                this.setBar(this.ui.hpFill, this.ui.hpGhost, this.hero.hp, this.hero.maxHp);
-                this.setBar(this.ui.mpFill, null, this.hero.mp, this.hero.maxMp);
-                this.ui.hpText.textContent = `${this.hero.hp}/${this.hero.maxHp}`;
-                this.ui.mpText.textContent = `${this.hero.mp}/${this.hero.maxMp}`;
-
-                // Enemy
-                this.setBar(this.ui.enemyHpFill, this.ui.enemyHpGhost, this.enemy.hp, this.enemy.maxHp);
+            updateHeroUI() {
+                const hpPct = (HERO.hp / HERO.maxHp) * 100;
+                const mpPct = (HERO.mp / HERO.maxMp) * 100;
+                
+                this.ui.hpFill.style.width = `${Math.max(0, hpPct)}%`;
+                this.ui.hpText.textContent = `${Math.floor(HERO.hp)}/${HERO.maxHp}`;
+                
+                this.ui.mpFill.style.width = `${Math.max(0, mpPct)}%`;
+                this.ui.mpText.textContent = `${Math.floor(HERO.mp)}/${HERO.maxMp}`;
             }
 
-            setBar(fill, ghost, current, max) {
-                const pct = (current / max) * 100;
-                fill.style.width = `${pct}%`;
-                if(ghost) ghost.style.width = `${pct}%`; // Ghost transition handled by CSS delay
+            updateEnemyUI() {
+                const pct = (this.enemy.hp / this.enemy.maxHp * 100);
+                this.ui.enemyFill.style.width = `${Math.max(0, pct)}%`;
             }
 
             log(msg, type) {
-                const entry = document.createElement('div');
-                entry.className = `log-entry log-${type}`;
-                entry.innerHTML = msg;
-                this.ui.log.appendChild(entry);
+                const d = document.createElement('div');
+                d.className = `log-entry log-${type}`;
+                d.innerHTML = msg;
+                this.ui.log.appendChild(d);
                 this.ui.log.scrollTop = this.ui.log.scrollHeight;
             }
 
             victory() {
-                document.getElementById('lootText').innerHTML = `+${this.enemy.xp} XP <br> +${this.enemy.gold} Ouro`;
                 document.getElementById('endModal').classList.add('active');
-                // Aqui você chamaria o backend para salvar (AJAX)
-                this.saveProgress();
+                
+                // Redireciona automaticamente após 3 segundos
+                setTimeout(() => {
+                    // CORREÇÃO AQUI: character.shop
+                    window.location.href = "{{ route('character.shop', $character->id) }}";
+                }, 3000);
             }
-
-            async saveProgress() {
-                // Implementação do save via fetch igual ao anterior
-                // Mas atualizando os valores locais antes
-                this.hero.gold += this.enemy.gold;
-                // Logic de XP...
+            
+            defeat() {
+                document.getElementById('deathModal').classList.add('active');
             }
 
             wait(ms) { return new Promise(r => setTimeout(r, ms)); }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            new BattleSystem();
-        });
+        document.addEventListener('DOMContentLoaded', () => new BattleEngine());
     </script>
 </body>
 </html>

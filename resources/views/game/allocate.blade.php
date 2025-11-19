@@ -9,31 +9,38 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --bg-deep: #08080a;
+            /* --- PALETA VINLAND (Nórdica / Crua) --- */
+            --bg-deep: #0b0c10;
             --bg-panel: #141418;
             
-            --gold-primary: #cfb568;
-            --gold-glow: rgba(207, 181, 104, 0.5);
-            --gold-dim: #8a7331;
+            --blood-red: #8a1c1c;
+            --blood-glow: rgba(138, 28, 28, 0.4);
+            --cold-steel: #a8b2ba;
+            --parchment: #dcd6c8;
+            --leather-brown: #5d4037;
+            --wood-dark: #241b18;
             
-            --text-main: #f0f0f0;
-            --text-muted: #666;
+            --text-main: #dcd6c8;
+            --text-muted: #8899a6;
             
-            --stat-fill-color: rgba(207, 181, 104, 0.3);
-            --stat-stroke-color: #cfb568;
+            /* Cores do Gráfico */
+            --stat-fill-color: rgba(138, 28, 28, 0.5); /* Sangue translúcido */
+            --stat-stroke-color: #a8b2ba; /* Aço */
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         .no-js body { visibility: hidden; }
 
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Crimson Text', serif;
             background-color: var(--bg-deep);
-            background-image: radial-gradient(circle at top, #1f2233 0%, #000000 90%);
+            /* Mesmo fundo da outra página para consistência */
+            background: linear-gradient(to bottom, rgba(11, 12, 16, 0.9), rgba(11, 12, 16, 0.95)), url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
+            background-size: cover;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
@@ -47,12 +54,12 @@
             width: 100%; max-width: 1100px;
             display: grid;
             grid-template-columns: 1fr 1.2fr; /* Gráfico | Controles */
-            gap: 40px;
+            gap: 50px;
             opacity: 0;
             animation: forgeReveal 1s ease-out forwards;
         }
 
-        @keyframes forgeReveal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes forgeReveal { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
         @media (max-width: 900px) {
             .soul-forge { grid-template-columns: 1fr; }
@@ -61,111 +68,146 @@
         /* --- Coluna Esquerda: Visualizador --- */
         .visualizer-column {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: var(--bg-panel);
-            border: 1px solid rgba(255,255,255,0.05);
-            padding: 30px;
+            background: var(--wood-dark); /* Madeira escura */
+            border: 1px solid #3d3d3d;
+            padding: 40px;
             position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
         }
         
+        /* Textura de Papel/Ruído no fundo do gráfico */
         .visualizer-column::before {
             content: ''; position: absolute; inset: 0;
-            border: 1px solid var(--gold-dim); opacity: 0.3; pointer-events: none;
-            clip-path: polygon(0 0, 100% 0, 100% 80%, 80% 100%, 0 100%);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.2; pointer-events: none;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Moldura decorativa nos cantos */
+        .visualizer-column::after {
+            content: ''; position: absolute; inset: 5px;
+            border: 1px solid var(--blood-red); opacity: 0.3; pointer-events: none;
         }
 
         .essence-counter {
-            text-align: center; margin-bottom: 30px;
+            text-align: center; margin-bottom: 30px; position: relative; z-index: 2;
         }
-        .essence-label { font-family: 'Cinzel', serif; color: var(--text-muted); font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; }
-        .essence-value { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--gold-primary); line-height: 1; text-shadow: 0 0 20px var(--gold-glow); transition: color 0.3s; }
-        .essence-value.empty { color: #4caf50; text-shadow: 0 0 20px rgba(76, 175, 80, 0.5); }
+        .essence-label { 
+            font-family: 'Cinzel', serif; color: var(--text-muted); font-size: 0.9rem; 
+            letter-spacing: 3px; text-transform: uppercase; 
+        }
+        .essence-value { 
+            font-family: 'Cinzel', serif; font-size: 4.5rem; color: var(--parchment); 
+            line-height: 1; text-shadow: 2px 2px 0px #000; transition: color 0.3s; 
+            font-weight: 700;
+        }
+        .essence-value.empty { color: var(--blood-red); text-shadow: 0 0 15px var(--blood-red); }
 
         /* Canvas Container */
         .radar-container {
             width: 100%; max-width: 350px; aspect-ratio: 1/1;
-            position: relative;
+            position: relative; z-index: 2;
         }
         canvas { width: 100%; height: 100%; }
 
         /* --- Coluna Direita: Controles --- */
-        .controls-column {
-            padding: 20px;
-        }
+        .controls-column { padding: 20px; }
 
         h1 {
-            font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--text-main);
-            margin-bottom: 10px; border-bottom: 1px solid var(--gold-dim); display: inline-block;
+            font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--cold-steel);
+            margin-bottom: 10px; border-bottom: 2px solid var(--blood-red); display: inline-block;
+            text-transform: uppercase; letter-spacing: 2px;
         }
-        .controls-intro { color: var(--text-muted); margin-bottom: 30px; font-style: italic; }
+        .controls-intro { 
+            color: var(--text-muted); margin-bottom: 40px; font-style: italic; 
+            font-family: 'Crimson Text', serif; font-size: 1.1rem;
+        }
 
         /* Linha de Atributo */
         .stat-row {
             display: grid;
-            grid-template-columns: 100px 1fr 80px; /* Label | Bar | Controls */
+            grid-template-columns: 110px 1fr 90px; /* Label | Bar | Controls */
             align-items: center;
-            gap: 15px;
-            margin-bottom: 18px;
+            gap: 20px;
+            margin-bottom: 20px;
         }
 
         .stat-label {
-            font-family: 'Cinzel', serif; font-weight: bold; font-size: 0.85rem; color: #ccc;
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 0.8rem; color: var(--parchment);
+            text-transform: uppercase; letter-spacing: 1px;
         }
 
-        /* Barra de Progresso Customizada */
+        /* Barra de Progresso Rústica */
         .stat-track {
-            height: 8px; background: rgba(255,255,255,0.1);
-            position: relative; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            height: 6px; background: #000;
+            position: relative; border: 1px solid #333;
         }
         .stat-fill {
-            height: 100%; width: 0%; background: var(--gold-primary);
-            box-shadow: 0 0 10px var(--gold-primary);
+            height: 100%; width: 0%; background: var(--blood-red);
+            box-shadow: 0 0 5px rgba(138, 28, 28, 0.5);
             transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+        /* Ponta brilhante da barra */
+        .stat-fill::after {
+            content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: #fff; opacity: 0.5;
         }
 
-        /* Botões + / - */
+        /* Botões + / - (Estilo Ferro) */
         .stat-actions {
-            display: flex; gap: 5px; justify-content: flex-end;
+            display: flex; gap: 8px; justify-content: flex-end; position: relative;
         }
 
         .ctrl-btn {
-            width: 30px; height: 30px;
-            background: transparent; border: 1px solid var(--gold-dim);
-            color: var(--gold-primary); cursor: pointer;
+            width: 32px; height: 32px;
+            background: #1a1a1a; border: 1px solid #444;
+            color: var(--parchment); cursor: pointer;
             display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; font-family: 'Lato', sans-serif;
+            transition: all 0.2s; font-family: 'Cinzel', serif; font-weight: bold;
         }
-        .ctrl-btn:hover:not(:disabled) { background: var(--gold-primary); color: #000; }
-        .ctrl-btn:active:not(:disabled) { transform: scale(0.9); }
-        .ctrl-btn:disabled { border-color: #333; color: #444; cursor: not-allowed; }
+        .ctrl-btn:hover:not(:disabled) { 
+            background: var(--blood-red); color: #fff; border-color: var(--blood-red);
+        }
+        .ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
+        .ctrl-btn:disabled { 
+            background: transparent; border-color: #222; color: #333; cursor: not-allowed; 
+        }
         
         .stat-number {
-            position: absolute; right: 0; top: -18px; font-size: 0.75rem; color: var(--gold-primary); font-weight: bold;
+            position: absolute; right: 0; top: -22px; 
+            font-size: 0.9rem; color: var(--cold-steel); font-family: 'Cinzel', serif;
         }
         
         /* Footer Actions */
         .forge-actions {
-            margin-top: 40px; display: flex; gap: 20px;
+            margin-top: 50px; display: flex; gap: 20px;
         }
 
         .btn-main {
-            flex: 2; padding: 18px; background: var(--gold-primary); color: #000;
-            font-family: 'Cinzel', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
-            border: none; cursor: pointer; transition: 0.3s;
-            opacity: 0.5; pointer-events: none; /* Disabled state visual */
+            flex: 2; padding: 18px; background: #241b18; color: #666;
+            font-family: 'Cinzel', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 3px;
+            border: 1px solid #333; cursor: not-allowed; transition: 0.3s;
         }
-        .btn-main.ready { opacity: 1; pointer-events: all; box-shadow: 0 0 20px rgba(207, 181, 104, 0.4); }
-        .btn-main.ready:hover { background: #fff; box-shadow: 0 0 30px rgba(255, 255, 255, 0.6); }
+        .btn-main.ready { 
+            background: var(--blood-red); color: #fff; cursor: pointer; border-color: var(--blood-red);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .btn-main.ready:hover { 
+            background: #a32121; transform: translateY(-2px); 
+        }
 
         .btn-reset {
             flex: 1; background: transparent; border: 1px solid #444; color: #666;
-            font-family: 'Lato', sans-serif; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+            font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: 0.2s;
         }
-        .btn-reset:hover { border-color: #888; color: #ccc; }
+        .btn-reset:hover { border-color: var(--cold-steel); color: var(--parchment); }
 
         @media (max-width: 600px) {
-            .stat-row { grid-template-columns: 1fr; gap: 5px; margin-bottom: 25px; }
-            .stat-actions { justify-content: space-between; width: 100%; }
+            .stat-row { grid-template-columns: 1fr; gap: 8px; margin-bottom: 30px; border-bottom: 1px solid #222; padding-bottom: 15px; }
+            .stat-actions { justify-content: space-between; width: 100%; margin-top: 10px;}
             .stat-track { width: 100%; margin: 10px 0; }
+            .stat-number { top: 0; position: relative; text-align: right; margin-bottom: 5px; display: block;}
         }
     </style>
 </head>
@@ -190,19 +232,19 @@
                 
                 <header>
                     <h1>Forja de Almas</h1>
-                    <p class="controls-intro">Distribua a essência vital para moldar seu destino.</p>
+                    <p class="controls-intro">Distribua a essência vital para moldar seu destino no Valhalla.</p>
                 </header>
 
                 <div id="attributesList">
                     @php
                         $stats = [
                             'hp' => 'Vitalidade',
-                            'mp' => 'Mana',
+                            'mp' => 'Vontade',
                             'attack' => 'Força',
-                            'defense' => 'Defesa',
+                            'defense' => 'Resistência',
                             'speed' => 'Agilidade',
-                            'special_attack' => 'Poder Arcano',
-                            'special_defense' => 'Resistência'
+                            'special_attack' => 'Astúcia',
+                            'special_defense' => 'Fé'
                         ];
                     @endphp
 
@@ -240,7 +282,7 @@
             // Configurações
             const MAX_POINTS = 75;
             const STAT_CAP = 50;
-            const NUM_STATS = 7; // Hexagono+1 (Heptagono)
+            const NUM_STATS = 7;
 
             // Estado
             let pointsLeft = MAX_POINTS;
@@ -258,7 +300,6 @@
             const canvas = document.getElementById('statRadar');
             const ctx = canvas.getContext('2d');
             
-            // Ajustar resolução do Canvas
             function resizeCanvas() {
                 const container = canvas.parentElement;
                 canvas.width = container.offsetWidth;
@@ -278,7 +319,7 @@
                 // Atualiza botão submit
                 if(pointsLeft === 0) {
                     elSubmit.classList.add('ready');
-                    elSubmit.textContent = "DESPERTAR HERÓI";
+                    elSubmit.textContent = "GRAVAR DESTINO";
                 } else {
                     elSubmit.classList.remove('ready');
                     elSubmit.textContent = "DISTRIBUA OS PONTOS";
@@ -333,7 +374,7 @@
                 updateUI();
             });
 
-            // --- Lógica do Canvas (Radar Chart) ---
+            // --- Lógica do Canvas (Radar Chart Estilo Nórdico) ---
 
             function drawRadar() {
                 const w = canvas.width;
@@ -344,16 +385,14 @@
                 
                 ctx.clearRect(0, 0, w, h);
 
-                // Configurações do gráfico
                 const keys = Object.keys(stats);
                 const angleStep = (Math.PI * 2) / keys.length;
-                const startAngle = -Math.PI / 2; // Começa no topo (12h)
+                const startAngle = -Math.PI / 2;
 
-                // 1. Desenhar a "Teia" de fundo (Hexagono/Heptagono)
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                // 1. Desenhar a Teia (Estilo Mapa/Runa)
+                ctx.strokeStyle = 'rgba(220, 214, 200, 0.15)'; // Pergaminho suave
                 ctx.lineWidth = 1;
 
-                // Círculos concêntricos (grades de 20%, 40%... 100%)
                 for (let level = 1; level <= 5; level++) {
                     const r = (radius / 5) * level;
                     ctx.beginPath();
@@ -368,7 +407,7 @@
                     ctx.stroke();
                 }
 
-                // Linhas radiais (do centro para fora)
+                // Linhas radiais
                 ctx.beginPath();
                 for (let i = 0; i < keys.length; i++) {
                     const angle = startAngle + (i * angleStep);
@@ -377,33 +416,26 @@
                 }
                 ctx.stroke();
 
-                // 2. Desenhar a Forma dos Atributos (O "Polígono da Alma")
+                // 2. O Polígono da Alma (Sangue)
                 ctx.beginPath();
-                let firstPoint = null;
-
                 keys.forEach((key, i) => {
                     const val = stats[key];
-                    const percent = val / STAT_CAP; // 0.0 a 1.0
+                    const percent = val / STAT_CAP;
                     const r = radius * percent;
                     const angle = startAngle + (i * angleStep);
                     
                     const x = cx + Math.cos(angle) * r;
                     const y = cy + Math.sin(angle) * r;
 
-                    if (i === 0) {
-                        ctx.moveTo(x, y);
-                        firstPoint = {x, y};
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
                 });
-                
                 ctx.closePath();
 
-                // Estilo do Polígono
-                ctx.fillStyle = 'rgba(207, 181, 104, 0.4)'; // --stat-fill-color
+                // Estilo do Polígono (Sangue seco e Aço)
+                ctx.fillStyle = 'rgba(138, 28, 28, 0.5)'; // --stat-fill-color
                 ctx.fill();
-                ctx.strokeStyle = '#cfb568'; // --stat-stroke-color
+                ctx.strokeStyle = '#a8b2ba'; // --stat-stroke-color
                 ctx.lineWidth = 2;
                 ctx.stroke();
                 
@@ -419,13 +451,12 @@
                         
                         ctx.beginPath();
                         ctx.arc(x, y, 3, 0, Math.PI * 2);
-                        ctx.fillStyle = '#fff';
+                        ctx.fillStyle = '#fff'; // Ponto branco brilhante
                         ctx.fill();
                     }
                 });
             }
 
-            // Inicialização
             resizeCanvas();
             updateUI();
         });

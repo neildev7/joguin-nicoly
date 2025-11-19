@@ -21,6 +21,7 @@ return new class extends Migration
             $table->integer('special_defense')->default(10);
             $table->integer('level')->default(1);
             $table->integer('exp')->default(0);
+            $table->integer('gold')->default(0);
             $table->timestamps();
         });
     }
