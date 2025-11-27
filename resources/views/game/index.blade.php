@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hero Kingdom | A Forja</title>
-    <link rel="icon" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,7 @@
         body {
             font-family: 'Crimson Text', serif;
             background-color: var(--bg-void);
+            /* Mantive o background da internet pois não foi especificado um local */
             background-image: linear-gradient(to bottom, rgba(10, 11, 16, 0.9), rgba(10, 11, 16, 0.98)), url("https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2070&auto=format&fit=crop");
             background-size: cover;
             background-position: center;
@@ -122,15 +123,6 @@
 
         .class-name { font-family: 'Cinzel', serif; font-weight: bold; font-size: 0.9rem; }
 
-        /* Avatar Selector */
-        .avatar-row { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; }
-        .avatar-option {
-            width: 70px; height: 70px; border-radius: 50%; border: 2px solid #333;
-            cursor: pointer; transition: 0.3s; flex-shrink: 0; object-fit: cover;
-        }
-        .avatar-option:hover { border-color: var(--steel); }
-        .avatar-option.selected { border-color: var(--blood-red); transform: scale(1.1); box-shadow: 0 0 15px rgba(0,0,0,0.5); }
-
         /* Coluna Direita (Preview) */
         .preview-column { position: relative; }
         .preview-card {
@@ -198,35 +190,31 @@
 
     <div class="forge-container">
         
-        <!-- COLUNA 1: OPÇÕES -->
         <form id="heroForm" class="form-column" method="POST" action="{{ route('character.store') }}">
             @csrf
             
-            <!-- Input Nome -->
             <div class="input-group">
                 <input type="text" name="name" id="nameInput" class="hero-input" placeholder="Nome do seu Guerreiro..." autocomplete="off" maxlength="20" required>
             </div>
 
-            <!-- Lendas Vivas (Presets) -->
             <div>
                 <div class="section-label">Lendas Vivas</div>
                 <div class="presets-grid">
                     <div class="preset-card" onclick="applyPreset('thorfinn')">
-                        <img src="https://source.unsplash.com/random/128x128/?viking-rogue-portrait,fantasy,dark" class="preset-img">
+                        <img src="{{ asset('img/thorfinn.png') }}" class="preset-img">
                         <div class="preset-name">O Vingador</div>
                     </div>
                     <div class="preset-card" onclick="applyPreset('askeladd')">
-                        <img src="https://source.unsplash.com/random/128x128/?viking-leader-portrait,fantasy,dark" class="preset-img">
+                        <img src="{{ asset('img/avatar5.jpg') }}" class="preset-img">
                         <div class="preset-name">O Estrategista</div>
                     </div>
                     <div class="preset-card" onclick="applyPreset('thorkell')">
-                        <img src="https://source.unsplash.com/random/128x128/?viking-berserker-portrait,fantasy,dark" class="preset-img">
+                        <img src="{{ asset('img/avatar4.jpg') }}" class="preset-img">
                         <div class="preset-name">O Gigante</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Classes (Apenas 5) -->
             <div>
                 <div class="section-label">Caminho de Batalha</div>
                 <div class="class-grid">
@@ -249,19 +237,11 @@
                 <input type="hidden" name="class" id="classInput">
             </div>
 
-            <!-- Avatares (Gerados Automaticamente - Unsplash) -->
-            <div>
-                <div class="section-label">Rosto</div>
-                <div class="avatar-row" id="avatarRow">
-                    <!-- Avatars will be generated here by JS -->
-                </div>
-                <input type="hidden" name="avatar" id="avatarInput">
-            </div>
+            <input type="hidden" name="avatar" id="avatarInput">
 
             <button type="submit" id="submitBtn" class="forge-btn" disabled>Gravar na História</button>
         </form>
 
-        <!-- COLUNA 2: PREVIEW -->
         <aside class="preview-column">
             <div class="preview-card">
                 <div class="char-portrait-large">
@@ -296,20 +276,7 @@
     <script>
         document.documentElement.classList.remove('no-js');
 
-        // Palavras-chave para avatares aleatórios
-        const AVATAR_TAGS = [
-            'viking-portrait,dark,fantasy',
-            'nordic-warrior,dark-fantasy',
-            'medieval-knight-portrait,gritty',
-            'fantasy-hero-dark-mood',
-            'barbarian-portrait,grim',
-            'sorcerer-portrait,mystical',
-            'archer-portrait,hooded',
-            'shieldmaiden-portrait,brave'
-        ];
-
         document.addEventListener('DOMContentLoaded', () => {
-            // --- Refs ---
             const els = {
                 form: document.getElementById('heroForm'),
                 nameIn: document.getElementById('nameInput'),
@@ -321,74 +288,47 @@
                 pImg: document.getElementById('previewImg'),
                 barHP: document.getElementById('barHP'), barAtk: document.getElementById('barAtk'), barSpd: document.getElementById('barSpd'),
                 valHP: document.getElementById('valHP'), valAtk: document.getElementById('valAtk'), valSpd: document.getElementById('valSpd'),
-                classCards: document.querySelectorAll('.class-card'),
-                avatarRow: document.getElementById('avatarRow')
+                classCards: document.querySelectorAll('.class-card')
             };
 
-            // --- DEFINIR CHECK PRIMEIRO ---
+            // Define imagem inicial no input (caso o usuário não escolha nada e tente burlar, embora o botão fique desativado)
+            els.avatarIn.value = els.pImg.src;
+
             const check = () => {
                 const valid = els.nameIn.value.length >= 2 && els.classIn.value !== '' && els.avatarIn.value !== '';
                 els.btn.disabled = !valid;
             };
 
-            function selectAvatar(src, el) {
-                document.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
-                if(el) el.classList.add('selected');
-                els.avatarIn.value = src;
-                els.pImg.src = src;
-                check();
-            }
-
-            // --- Gerar Avatares Aleatórios da Unsplash ---
-            function generateAvatars(count = 8) {
-                els.avatarRow.innerHTML = ''; // Limpa os avatares antigos
-                for (let i = 0; i < count; i++) {
-                    const randomTag = AVATAR_TAGS[Math.floor(Math.random() * AVATAR_TAGS.length)];
-                    const img = document.createElement('img');
-                    // source.unsplash.com/random/[width]x[height]/?tags,tags...
-                    img.src = `https://source.unsplash.com/random/70x70/?${randomTag}&sig=${Math.random()}`; // Adiciona sig para forçar nova imagem
-                    img.className = 'avatar-option';
-                    img.onclick = () => selectAvatar(img.src, img);
-                    els.avatarRow.appendChild(img);
-                }
-                // Seleciona um avatar inicial automaticamente
-                if (els.avatarRow.firstElementChild) {
-                    selectAvatar(els.avatarRow.firstElementChild.src, els.avatarRow.firstElementChild);
-                }
-            }
-            generateAvatars(); // Gera avatares no carregamento
-
-            // --- Presets ---
+            // --- CORREÇÃO NO JAVASCRIPT TAMBÉM ---
+            // Agora o JS usa o caminho correto do Laravel asset()
             window.applyPreset = (hero) => {
                 const presets = {
                     'thorfinn': { 
                         name: 'Thorfinn', 
                         class: 'hunter', 
-                        img: 'https://source.unsplash.com/random/128x128/?viking-rogue-portrait,fantasy,dark&sig=thorfinn' 
+                        img: "{{ asset('img/thorfinn.png') }}" 
                     },
                     'askeladd': { 
                         name: 'Askeladd', 
                         class: 'mercenary', 
-                        img: 'https://source.unsplash.com/random/128x128/?viking-leader-portrait,fantasy,dark&sig=askeladd' 
+                        img: "{{ asset('img/avatar5.jpg') }}" 
                     },
                     'thorkell': { 
                         name: 'Thorkell', 
                         class: 'berserker', 
-                        img: 'https://source.unsplash.com/random/128x128/?viking-berserker-portrait,fantasy,dark&sig=thorkell' 
+                        img: "{{ asset('img/avatar4.jpg') }}" 
                     }
                 };
                 const data = presets[hero];
                 
                 els.nameIn.value = data.name;
-                els.pName.textContent = data.name; // Atualiza o preview imediatamente
+                els.pName.textContent = data.name; 
                 
-                // Click na classe correta
                 const classCard = document.querySelector(`.class-card[data-class="${data.class}"]`);
                 if(classCard) classCard.click();
 
-                // Define o avatar do preset
-                selectAvatar(data.img, null); // Nenhuma opção na linha de avatares será selecionada
-                els.pImg.src = data.img; // Atualiza a imagem do preview
+                els.pImg.src = data.img; 
+                els.avatarIn.value = data.img;
                 
                 check();
             };
@@ -406,7 +346,6 @@
                     els.classIn.value = card.dataset.class;
                     els.pClass.textContent = card.dataset.label;
                     
-                    // Animates bars relative to max 100 (visual only)
                     els.barHP.style.width = card.dataset.hp + '%';
                     els.barAtk.style.width = card.dataset.atk + '%';
                     els.barSpd.style.width = card.dataset.spd + '%';
@@ -418,11 +357,7 @@
                     check();
                 });
             });
-            
-            // Opcional: define um avatar padrão para o input caso nada seja clicado.
-            els.avatarIn.value = els.pImg.src;
 
-            // --- AJAX Submit ---
             els.form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const btn = els.btn;

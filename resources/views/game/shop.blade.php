@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Hero Kingdom | O Mercador Errante</title>
     
-    <link rel="icon" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,7 +240,6 @@
 
     <main class="merchant-hall">
         
-        <!-- Coluna Perfil -->
         <aside class="profile-column">
             <div class="profile-card">
                 <img src="{{ asset($character->avatar ?? 'img/default-avatar.png') }}" alt="Avatar" class="char-avatar">
@@ -258,19 +257,16 @@
                     <li><span>Poções</span> <span id="stat-potions">{{ $character->potions }}</span></li>
                 </ul>
 
-                <!-- CORREÇÃO AQUI: Alterado de character.game para character.play -->
-                <a href="{{ route('character.play', $character->id) }}" class="btn-proceed">Seguir para Batalha</a>
+                <a href="{{ route('character.play2', $character->id) }}" class="btn-proceed">Seguir para Batalha</a>
             </div>
         </aside>
 
-        <!-- Coluna Loja -->
         <section class="shop-section">
             <header class="shop-header">
                 <h1>O Mercador Errante</h1>
                 <p>"O aço é frio, mas o ouro aquece a alma. Tenho o que você precisa para sobreviver ao inverno."</p>
             </header>
 
-            <!-- Categoria 1: Suprimentos -->
             <div>
                 <h3 class="category-title">Suprimentos de Guerra</h3>
                 <div class="wares-grid">
@@ -332,7 +328,6 @@
                 </div>
             </div>
 
-            <!-- Categoria 2: Arsenal -->
             <div>
                 <h3 class="category-title">Arsenal de Ferro</h3>
                 <div class="wares-grid">
@@ -394,7 +389,6 @@
                 </div>
             </div>
 
-            <!-- Categoria 3: Relíquias -->
             <div>
                 <h3 class="category-title">Relíquias Esquecidas</h3>
                 <div class="wares-grid">

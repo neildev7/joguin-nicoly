@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hero Kingdom | Terras Sombrias</title>
-    <link rel="icon" href="{{ asset('img/logo.png') }}">
+    <title>Hero Kingdom | A Batalha Final</title>
+    <link rel="icon" href="{{ asset('img/logo.jpg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,20 +15,18 @@
         :root {
             /* --- Estilo Vinland Dark --- */
             --bg-deep: #050505;
-            --glass-panel: rgba(15, 12, 10, 0.9); /* Mais opaco/madeira */
-            --glass-border: rgba(168, 178, 186, 0.2); /* Aço */
+            --glass-panel: rgba(15, 12, 10, 0.9);
+            --glass-border: rgba(168, 178, 186, 0.2);
             
             --gold-primary: #c5a059;
             --gold-glow: rgba(197, 160, 89, 0.3);
             
-            --danger: #8a1c1c; /* Sangue */
+            --danger: #8a1c1c;
             --danger-bright: #ff4d4d;
             
             --mana: #4a6fa5;
-            --mana-dark: #2c3e50;
             
-            --text-main: #dcd6c8; /* Pergaminho */
-            --text-muted: #8899a6;
+            --text-main: #dcd6c8;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,7 +34,7 @@
         body {
             font-family: 'Lato', sans-serif;
             background-color: var(--bg-deep);
-            /* Background da Fase 2 - Pode ser diferente da Fase 1 se quiser */
+            /* Background da Fase Final */
             background: url("{{ asset('img/background.gif') }}") no-repeat center center fixed;
             background-size: cover;
             height: 100vh;
@@ -49,7 +47,7 @@
 
         body::after {
             content: ''; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.7); z-index: -1; /* Mais escuro para a Fase 2 */
+            background: rgba(0,0,0,0.8); z-index: -1;
         }
 
         /* --- Tela de Introdução --- */
@@ -108,7 +106,7 @@
         }
 
         .enemy-sprite {
-            width: 320px; height: 320px;
+            width: 350px; height: 350px;
             object-fit: contain;
             filter: drop-shadow(0 20px 40px rgba(0,0,0,0.9));
             animation: hoverEnemy 4s ease-in-out infinite;
@@ -264,10 +262,9 @@
 </head>
 <body>
 
-    <!-- Tela de Intro -->
     <div id="intro-layer">
         <p class="intro-text" id="introText"></p>
-        <h1 class="intro-title" id="introTitle">FASE 2: AS SOMBRAS</h1>
+        <h1 class="intro-title" id="introTitle">A BATALHA FINAL</h1>
     </div>
 
     <div class="wave-indicator" id="waveIndicator">Onda 1 / 3</div>
@@ -280,14 +277,14 @@
                     <div class="bar-fill-enemy" id="enemyHpFill"></div>
                 </div>
             </div>
-            <img src="" class="enemy-sprite" id="enemySprite">
+            <img src="" class="enemy-sprite" id="enemySprite" onerror="this.src='https://via.placeholder.com/300?text=BOSS'">
         </div>
     </section>
 
     <section class="player-hud" id="playerHud">
         <div class="char-panel">
             <div class="char-avatar-frame">
-                <img src="{{ asset($character->avatar) }}" class="char-avatar">
+                <img src="{{ asset($character->avatar ?? 'img/default-avatar.png') }}" class="char-avatar">
             </div>
             <div class="char-name">{{ $character->name }}</div>
             <div style="font-size: 0.8rem; color: #888; margin-top: 5px;">Nível <span id="lvlDisplay">{{ $character->level }}</span></div>
@@ -312,28 +309,28 @@
         </div>
 
         <div class="log-panel" id="battleLog">
-            <div class="log-entry log-s">O ar está pesado. Algo se aproxima...</div>
+            <div class="log-entry log-s">A escuridão final se aproxima...</div>
         </div>
     </section>
 
     <div class="modal-overlay" id="endModal">
         <div class="victory-box">
-            <div class="victory-title">FASE CONCLUÍDA</div>
-            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">As sombras recuam. O mercador aguarda.</p>
-            <a href="{{ route('character.shop', ['id' => $character->id, 'next_stage' => 'play3']) }}" class="modal-btn btn-win">Visitar Mercador</a>
+            <div class="victory-title">VOCÊ VENCEU AS TREVAS</div>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">O mal foi derrotado e o reino está salvo. Você é uma lenda.</p>
+            
+            <a href="{{ route('character.index') }}" class="modal-btn btn-win">Voltar para o Lobby</a>
         </div>
     </div>
 
     <div class="modal-overlay" id="deathModal">
         <div class="victory-box">
             <div class="death-title">VOCÊ MORREU</div>
-            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">Sua jornada termina na escuridão.</p>
+            <p style="color: #ccc; margin-bottom: 30px; font-size: 1.1rem;">Sua jornada termina aqui.</p>
             <button onclick="window.location.reload()" class="modal-btn btn-die">Tentar Novamente</button>
         </div>
     </div>
 
     <script>
-        // --- Dados e Config ---
         const HERO = {
             id: {{ $character->id }},
             name: "{{ $character->name }}",
@@ -343,7 +340,7 @@
             mp: {{ $character->mp }},
             maxMp: {{ $character->mp }},
             xp: {{ $character->exp ?? 0 }},
-            nextXp: {{ 100 * $character->level }}, // Exemplo simplificado
+            nextXp: {{ 100 * $character->level }},
             atk: {{ $character->attack }},
             def: {{ $character->defense }},
             spAtk: {{ $character->special_attack }},
@@ -351,15 +348,15 @@
             potions: {{ $character->potions ?? 3 }}
         };
 
+        // Mantive os inimigos como a "batalha final" escalonada
         const ENEMIES = [
-            { name: "Cavaleiro Caído", hp: 200, maxHp: 200, atk: 25, xp: 150, gold: 50, img: "{{ asset('img/knight.png') }}" },
-            { name: "Mago Sombrio", hp: 180, maxHp: 180, atk: 35, xp: 200, gold: 75, img: "{{ asset('img/wizard.png') }}" },
-            { name: "Lorde Demônio", hp: 450, maxHp: 450, atk: 45, xp: 500, gold: 200, img: "{{ asset('img/demon.png') }}" }
+            { name: "Guardião do Abismo", hp: 300, maxHp: 300, atk: 30, xp: 200, gold: 100, img: "{{ asset('img/vilain4.jpg') }}" },
+            { name: "Lich das Trevas", hp: 400, maxHp: 400, atk: 40, xp: 300, gold: 150, img: "{{ asset('img/vilain5.jpg') }}" },
+            { name: "O Grande Mal", hp: 800, maxHp: 800, atk: 60, xp: 1000, gold: 500, img: "{{ asset('img/vilain6.jpg') }}" }
         ];
 
-        const STORY_TEXT = `Após a vitória inicial, ${HERO.name} viaja para as Terras Sombrias do Norte. Um mal antigo despertou, e novos desafios o aguardam...`;
+        const STORY_TEXT = `Este é o fim da linha, ${HERO.name}. A fonte de todo o mal está logo à frente. Prepare-se para o confronto final.`;
 
-        // --- Sistema de Jogo ---
         class Game {
             constructor() {
                 this.wave = 0;
@@ -373,8 +370,6 @@
                     battleStage: document.getElementById('battleStage'),
                     playerHud: document.getElementById('playerHud'),
                     waveInd: document.getElementById('waveIndicator'),
-                    
-                    // Battle Elements
                     enemyName: document.getElementById('enemyName'),
                     enemySprite: document.getElementById('enemySprite'),
                     enemyFill: document.getElementById('enemyHpFill'),
@@ -385,7 +380,6 @@
                     xpFill: document.getElementById('xpFill'),
                     gold: document.getElementById('goldDisplay'),
                     lvl: document.getElementById('lvlDisplay'),
-                    
                     container: document.getElementById('enemyContainer'),
                     skills: document.getElementById('skillsGrid'),
                     log: document.getElementById('battleLog')
@@ -394,7 +388,6 @@
                 this.runIntro();
             }
 
-            // --- Intro Sequencer ---
             runIntro() {
                 let i = 0;
                 const typeWriter = () => {
@@ -413,7 +406,6 @@
             }
 
             startBattle() {
-                // Fade Out Intro
                 this.ui.introLayer.style.opacity = 0;
                 setTimeout(() => {
                     this.ui.introLayer.remove();
@@ -424,7 +416,6 @@
                 }, 1500);
             }
 
-            // --- Battle Logic ---
             loadWave() {
                 if (this.wave >= ENEMIES.length) {
                     this.victory();
@@ -434,16 +425,14 @@
                 const template = ENEMIES[this.wave];
                 this.enemy = { ...template };
                 
-                this.ui.waveInd.textContent = `Onda ${this.wave + 1} / ${ENEMIES.length}`;
+                this.ui.waveInd.textContent = `Batalha Final ${this.wave + 1} / ${ENEMIES.length}`;
                 this.ui.enemyName.textContent = this.enemy.name;
                 this.ui.enemySprite.src = this.enemy.img;
-                this.ui.enemySprite.onerror = () => this.ui.enemySprite.src = 'https://via.placeholder.com/300?text=Chefe';
                 
                 this.updateUI();
                 this.renderSkills();
-                this.log(`<strong>${this.enemy.name}</strong> bloqueia o caminho!`, 's');
+                this.log(`<strong>${this.enemy.name}</strong> surge das sombras!`, 's');
                 
-                // Animation Entry
                 this.ui.container.style.opacity = 0;
                 this.ui.container.style.transform = 'scale(0.9)';
                 setTimeout(() => {
@@ -455,8 +444,8 @@
             renderSkills() {
                 const skills = [
                     { id: 'atk', name: 'Ataque', cost: 0, mult: 1, stat: 'atk' },
-                    { id: 'skill', name: 'Magia', cost: 15, mult: 1.5, stat: 'spAtk' },
-                    { id: 'ult', name: 'Ultimate', cost: 40, mult: 2.5, stat: 'spAtk' },
+                    { id: 'skill', name: 'Golpe Épico', cost: 15, mult: 1.5, stat: 'spAtk' },
+                    { id: 'ult', name: 'Destruição', cost: 40, mult: 2.8, stat: 'spAtk' },
                     { id: 'heal', name: `Poção (${HERO.potions})`, cost: 0, type: 'heal' }
                 ];
 
@@ -464,17 +453,13 @@
                 skills.forEach(s => {
                     const btn = document.createElement('button');
                     btn.className = 'skill-btn';
-                    
-                    // Check locked status
                     if (this.turnLocked) btn.classList.add('locked');
                     
-                    // Check resources
                     if (s.cost > HERO.mp || (s.type === 'heal' && HERO.potions <= 0)) {
                         btn.disabled = true;
                     }
 
                     btn.innerHTML = `<span>${s.name}</span> <span class="skill-cost">${s.cost > 0 ? s.cost + ' MP' : ''}</span>`;
-                    
                     btn.onclick = () => {
                         if (!this.turnLocked && !btn.disabled) this.playerTurn(s);
                     };
@@ -484,7 +469,7 @@
 
             async playerTurn(skill) {
                 this.turnLocked = true;
-                this.renderSkills(); // Update UI lock
+                this.renderSkills();
 
                 if (skill.cost > 0) HERO.mp -= skill.cost;
 
@@ -493,16 +478,15 @@
                     const heal = 80;
                     HERO.hp = Math.min(HERO.maxHp, HERO.hp + heal);
                     this.spawnText(heal, 'p', false, true);
-                    this.log(`${HERO.name} usa uma poção.`, 'p');
+                    this.log(`${HERO.name} se cura.`, 'p');
                 } else {
-                    // Dano
                     const power = skill.stat === 'atk' ? HERO.atk : HERO.spAtk;
                     const base = power * skill.mult;
                     const dmg = Math.floor(base * (Math.random() * 0.4 + 0.8));
                     const crit = Math.random() < 0.2;
                     const finalDmg = crit ? Math.floor(dmg * 1.5) : dmg;
 
-                    this.log(`${HERO.name} usa <strong>${skill.name}</strong>!`, 'p');
+                    this.log(`${HERO.name} ataca com <strong>${skill.name}</strong>!`, 'p');
                     
                     await this.wait(300);
                     this.enemy.hp = Math.max(0, this.enemy.hp - finalDmg);
@@ -533,7 +517,7 @@
                 await this.wait(300);
                 HERO.hp = Math.max(0, HERO.hp - actualDmg);
                 this.spawnText(actualDmg, 'p');
-                this.log(`${this.enemy.name} ataca!`, 'e');
+                this.log(`${this.enemy.name} contra-ataca!`, 'e');
                 document.body.classList.add('shake');
                 setTimeout(() => document.body.classList.remove('shake'), 400);
 
@@ -543,7 +527,7 @@
                     await this.wait(1000);
                     document.getElementById('deathModal').classList.add('active');
                 } else {
-                    HERO.mp = Math.min(HERO.maxMp, HERO.mp + 3); // MP Regen
+                    HERO.mp = Math.min(HERO.maxMp, HERO.mp + 5); 
                     this.turnLocked = false;
                     this.updateUI();
                     this.renderSkills();
@@ -551,20 +535,14 @@
             }
 
             async winWave() {
-                this.log(`${this.enemy.name} foi derrotado!`, 's');
-                
-                // Rewards
+                this.log(`${this.enemy.name} foi destruído!`, 's');
                 const goldGain = ENEMIES[this.wave].gold;
                 const xpGain = ENEMIES[this.wave].xp;
                 HERO.gold += goldGain;
                 this.gainXp(xpGain);
-                
                 this.log(`+${goldGain} Ouro | +${xpGain} XP`, 'log-crit');
                 this.updateUI();
-                
-                // Save Progress
                 await this.saveProgress();
-
                 await this.wait(1500);
                 this.wave++;
                 this.turnLocked = false;
@@ -601,22 +579,18 @@
                 } catch (e) { console.error("Save failed", e); }
             }
 
-            // --- Helpers ---
             spawnText(val, target, crit, heal) {
                 const el = document.createElement('div');
                 el.textContent = val;
                 el.className = 'dmg-float';
-                
                 if (heal) { el.classList.add('dmg-h'); el.textContent = "+" + val; }
                 else if (target === 'p') { el.classList.add('dmg-p'); el.style.color = '#e74c3c'; }
                 else { 
                     el.classList.add('dmg-e'); 
                     if (crit) el.classList.add('dmg-c');
                 }
-
                 const rect = target === 'e' ? this.ui.container.getBoundingClientRect() : this.ui.hpFill.getBoundingClientRect();
                 const rand = (Math.random() - 0.5) * 60;
-                
                 el.style.left = (rect.left + rect.width/2 + rand) + 'px';
                 el.style.top = (rect.top) + 'px';
                 document.body.appendChild(el);
@@ -634,8 +608,6 @@
 
                 this.ui.gold.textContent = HERO.gold;
                 this.ui.lvl.textContent = HERO.level;
-                
-                // XP Bar (Optional visual)
                 if(this.ui.xpFill) this.ui.xpFill.style.width = (HERO.xp / HERO.nextXp * 100) + '%';
             }
 

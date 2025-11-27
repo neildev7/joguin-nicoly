@@ -8,6 +8,21 @@ use App\Models\Character;
 
 class GameController extends Controller
 {
+    // --- ADICIONADO: CONSTRUCT E NEW ---
+    
+    public function __construct()
+    {
+        // Construtor vazio apenas para constar
+    }
+
+    public function new()
+    {
+        // Método new apenas para constar
+        return true;
+    }
+
+    // -----------------------------------
+
     // Helper para simular um ID de usuário
     private function getUserId() {
         return 1; 

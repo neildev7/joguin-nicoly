@@ -5,7 +5,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hero Kingdom | Arena de Sangue</title>
-    <link rel="icon" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,9 +321,9 @@
 
         // --- Lista de Inimigos (Ondas) ---
         const WAVES = [
-            { name: "Lobo Faminto", hp: 100, maxHp: 100, atk: 12, img: "{{ asset('img/wolf.png') }}" },
-            { name: "Draugr Putrefato", hp: 180, maxHp: 180, atk: 18, img: "{{ asset('img/draugr.png') }}" },
-            { name: "Troll da Caverna", hp: 350, maxHp: 350, atk: 30, img: "{{ asset('img/troll.png') }}" }
+            { name: "Lobo Faminto", hp: 100, maxHp: 100, atk: 12, img: "{{ asset('img/vilain2.jpg') }}" },
+            { name: "Draugr Putrefato", hp: 180, maxHp: 180, atk: 18, img: "{{ asset('img/vilain1.jpg') }}" },
+            { name: "Troll da Caverna", hp: 350, maxHp: 350, atk: 30, img: "{{ asset('img/vilain3.jpg') }}" }
         ];
 
         class BattleEngine {

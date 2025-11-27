@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hero Kingdom | A Profecia</title>
     
-    <link rel="icon" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpg') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,7 +198,7 @@
 
     <main class="cinematic-container">
         <!-- Certifique-se de ter uma imagem adequada aqui. Se não tiver, use um placeholder. -->
-        <img src="{{ asset('img/avatar-4.png') }}" class="oracle-avatar" alt="Oráculo">
+        <img src="{{ asset('img/oraculo.jpg') }}" class="oracle-avatar" alt="Oráculo">
         
         <div class="narrator-name">O Oráculo das Cinzas</div>
 
